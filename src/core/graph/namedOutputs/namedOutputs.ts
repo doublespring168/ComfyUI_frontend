@@ -14,9 +14,13 @@ import { transferLinkPresentation } from '@/core/graph/transferLinkPresentation'
 import { startLinkHideTransitions } from '@/lib/litegraph/src/canvas/linkHideTransition'
 import { mutateLink } from '@/lib/litegraph/src/canvas/linkVisibility'
 import type { LinkMutationHost } from '@/lib/litegraph/src/canvas/linkVisibility'
-import { SUBGRAPH_INPUT_ID } from '@/lib/litegraph/src/constants'
 import { outputLinks } from '@/lib/litegraph/src/node/slotLinks'
-import type { SubgraphInputNode } from '@/lib/litegraph/src/subgraph/SubgraphInputNode'
+import {
+  isSubgraphInputNode,
+  sourceNodeById,
+  sourceSlots
+} from '@/lib/litegraph/src/subgraph/sourceNode'
+import type { SourceNode } from '@/lib/litegraph/src/subgraph/sourceNode'
 import { useLinkPresentationStore } from '@/stores/linkPresentationStore'
 import {
   outputKeys,
@@ -33,31 +37,15 @@ export interface SlotRef {
   slot: number
 }
 
-/** One of the names an output holds, by its label. */
-export interface NamedSlot extends SlotRef {
-  label: string
-}
-
 /** An output that holds names: a node output, or a subgraph input as its subgraph reads it. */
 export interface SourceRef {
-  node: LGraphNode | SubgraphInputNode
+  node: SourceNode
   slot: number
 }
 
 /** One of the names a node output or subgraph input holds, by its label. */
 export interface NamedSource extends SourceRef {
   label: string
-}
-
-/** Whether a name holder is a subgraph's input node rather than a node. */
-export function isSubgraphInputNode(
-  node: SourceRef['node']
-): node is SubgraphInputNode {
-  return node.id === SUBGRAPH_INPUT_ID
-}
-
-function sourceSlots(node: SourceRef['node']) {
-  return isSubgraphInputNode(node) ? node.slots : node.outputs
 }
 
 function tracked(source: SourceRef): () => SourceRef {
@@ -69,20 +57,14 @@ function tracked(source: SourceRef): () => SourceRef {
   })
 }
 
-function sourceKeys(graph: Pick<LGraph, 'rootGraph'>, node: SourceRef['node']) {
+function sourceKeys(graph: Pick<LGraph, 'rootGraph'>, node: SourceNode) {
   return isSubgraphInputNode(node)
     ? subgraphInputKeys(node.subgraph)
     : outputKeys(graph, node)
 }
 
-function sources(graph: LGraph): SourceRef['node'][] {
+function sources(graph: LGraph): SourceNode[] {
   return isSubgraph(graph) ? [graph.inputNode, ...graph.nodes] : graph.nodes
-}
-
-function sourceById(graph: LGraph, id: LLink['origin_id']) {
-  return id === SUBGRAPH_INPUT_ID && isSubgraph(graph)
-    ? graph.inputNode
-    : (graph.getNodeById(id) ?? undefined)
 }
 
 function storedNames(
@@ -105,7 +87,8 @@ export function canHoldOutputName(node: Pick<LGraphNode, 'type'>): boolean {
   return node.type !== 'Reroute' && node.type !== 'PrimitiveNode'
 }
 
-function canHoldName(node: SourceRef['node']): boolean {
+/** Whether a link source can hold names: a subgraph input, or a node that takes part in named links. */
+export function canHoldName(node: SourceNode): boolean {
   return isSubgraphInputNode(node) || canHoldOutputName(node)
 }
 
@@ -279,7 +262,7 @@ export function isUnboundGetter(
   presentation: Readonly<LinkPresentation> | undefined
 ): boolean {
   const label = labelOf(presentation)
-  const node = sourceById(graph, link.origin_id)
+  const node = sourceNodeById(graph, link.origin_id)
   return (
     !!label &&
     !!node &&
@@ -287,7 +270,7 @@ export function isUnboundGetter(
   )
 }
 
-function holdsNames(graph: LGraph, node: SourceRef['node']): boolean {
+function holdsNames(graph: LGraph, node: SourceNode): boolean {
   return useOutputNameStore().hasNode(
     graph.rootGraph.id,
     isSubgraphInputNode(node) ? subgraphInputOwner(node.subgraph) : node.id
@@ -310,14 +293,33 @@ export function getUnshownOutputNames(graph: LGraph): NamedSource[] {
 /** Same-type names that other outputs hold with getters, which `output` can take over. */
 export function getSetterCandidateNames(
   graph: LGraph,
-  output: SlotRef
-): NamedSlot[] {
+  output: SourceRef
+): NamedSource[] {
   const own = new Set(getOutputLabels(graph, output))
   return sameTypeNames(graph, output)
-    .flatMap(({ node, slot, label }) =>
-      isSubgraphInputNode(node) ? [] : [{ node, slot, label }]
-    )
+    .map(({ node, slot, label }) => ({ node, slot, label }))
     .filter((named) => !own.has(named.label) && getters(graph, named).length)
+}
+
+/** The names held by outputs that can connect to `input`, which it can take a getter of. */
+export function getConnectableNames(
+  graph: LGraph,
+  input: SlotRef
+): NamedSource[] {
+  const inputSlot = input.node.inputs[input.slot]
+  return sources(graph)
+    .filter(canHoldName)
+    .flatMap((node) =>
+      sourceSlots(node).flatMap((_, slot) =>
+        canConnect({ node, slot }, input.node, inputSlot)
+          ? getOutputLabels(graph, { node, slot }).map((label) => ({
+              node,
+              slot,
+              label
+            }))
+          : []
+      )
+    )
 }
 
 function moveOutputName(graph: LGraph, from: NamedSource, to: SourceRef): void {
@@ -343,7 +345,7 @@ export function adoptLegacyGetters(root: LGraph): void {
   for (const graph of [root, ...root.subgraphs.values()]) {
     const scope = graphScopeOf(graph)
     for (const link of graph.links.values()) {
-      const node = sourceById(graph, link.origin_id)
+      const node = sourceNodeById(graph, link.origin_id)
       if (node)
         inheritOutputName(
           graph,
@@ -378,7 +380,8 @@ export function carryOutputName(
   if (!getters(graph, named).length) moveOutputName(graph, named, to)
 }
 
-function canConnect(
+/** Whether a link may connect an output to an input. */
+export function canConnect(
   { node, slot }: SourceRef,
   input: LGraphNode,
   inputSlot: INodeInputSlot
@@ -536,7 +539,7 @@ export function renameNamedLinks(
   mutateLink(host, () => {
     const renamed = linkIds.flatMap((linkId) => {
       const link = graph.getLink(linkId)
-      const node = link && sourceById(graph, link.origin_id)
+      const node = link && sourceNodeById(graph, link.origin_id)
       const previous = labelOf(store.getPresentation(scope, linkId))
       store.patch(scope, linkId, { label })
       return node ? [{ node, slot: link.origin_slot, previous }] : []
