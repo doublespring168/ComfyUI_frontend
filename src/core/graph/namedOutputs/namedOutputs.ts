@@ -7,15 +7,23 @@ import type {
 import { graphScopeOf } from '@comfyorg/graph-model/graphScopeId'
 import type { LinkId } from '@comfyorg/graph-model/linkId'
 import type { LinkPresentation } from '@comfyorg/graph-model/linkPresentation'
+import type { INodeInputSlot } from '@comfyorg/graph-model/slots'
 import { uniqueName } from '@comfyorg/graph-model/widgetId'
 
 import { transferLinkPresentation } from '@/core/graph/transferLinkPresentation'
 import { startLinkHideTransitions } from '@/lib/litegraph/src/canvas/linkHideTransition'
 import { mutateLink } from '@/lib/litegraph/src/canvas/linkVisibility'
 import type { LinkMutationHost } from '@/lib/litegraph/src/canvas/linkVisibility'
+import { SUBGRAPH_INPUT_ID } from '@/lib/litegraph/src/constants'
 import { outputLinks } from '@/lib/litegraph/src/node/slotLinks'
+import type { SubgraphInputNode } from '@/lib/litegraph/src/subgraph/SubgraphInputNode'
 import { useLinkPresentationStore } from '@/stores/linkPresentationStore'
-import { outputKeys, useOutputNameStore } from '@/stores/outputNameStore'
+import {
+  outputKeys,
+  subgraphInputKeys,
+  subgraphInputOwner,
+  useOutputNameStore
+} from '@/stores/outputNameStore'
 import type { OutputName } from '@/stores/outputNameStore'
 import { isSubgraph } from '@/utils/typeGuardUtil'
 
@@ -30,19 +38,64 @@ export interface NamedSlot extends SlotRef {
   label: string
 }
 
-type NameGraph = Pick<LGraph, 'rootGraph' | 'nodes'>
+/** An output that holds names: a node output, or a subgraph input as its subgraph reads it. */
+export interface SourceRef {
+  node: LGraphNode | SubgraphInputNode
+  slot: number
+}
+
+/** One of the names a node output or subgraph input holds, by its label. */
+export interface NamedSource extends SourceRef {
+  label: string
+}
+
+/** Whether a name holder is a subgraph's input node rather than a node. */
+export function isSubgraphInputNode(
+  node: SourceRef['node']
+): node is SubgraphInputNode {
+  return node.id === SUBGRAPH_INPUT_ID
+}
+
+function sourceSlots(node: SourceRef['node']) {
+  return isSubgraphInputNode(node) ? node.slots : node.outputs
+}
+
+function tracked(source: SourceRef): () => SourceRef {
+  const { node } = source
+  const slot = sourceSlots(node)[source.slot]
+  return () => ({
+    node,
+    slot: sourceSlots(node).findIndex((candidate) => candidate === slot)
+  })
+}
+
+function sourceKeys(graph: Pick<LGraph, 'rootGraph'>, node: SourceRef['node']) {
+  return isSubgraphInputNode(node)
+    ? subgraphInputKeys(node.subgraph)
+    : outputKeys(graph, node)
+}
+
+function sources(graph: LGraph): SourceRef['node'][] {
+  return isSubgraph(graph) ? [graph.inputNode, ...graph.nodes] : graph.nodes
+}
+
+function sourceById(graph: LGraph, id: LLink['origin_id']) {
+  return id === SUBGRAPH_INPUT_ID && isSubgraph(graph)
+    ? graph.inputNode
+    : (graph.getNodeById(id) ?? undefined)
+}
 
 function storedNames(
   graph: Pick<LGraph, 'rootGraph'>,
-  { node, slot }: SlotRef
+  { node, slot }: SourceRef
 ): readonly OutputName[] {
-  return useOutputNameStore().get(outputKeys(graph, node)[slot]) ?? []
+  return useOutputNameStore().get(sourceKeys(graph, node)[slot]) ?? []
 }
 
 /** The labels of an output's names, which its getters, the hidden links labelled with them, show. */
 export function getOutputLabels(
   graph: Pick<LGraph, 'rootGraph'>,
-  output: SlotRef
+  output: SourceRef
 ): string[] {
   return storedNames(graph, output).map(({ label }) => label)
 }
@@ -52,13 +105,17 @@ export function canHoldOutputName(node: Pick<LGraphNode, 'type'>): boolean {
   return node.type !== 'Reroute' && node.type !== 'PrimitiveNode'
 }
 
-function isSameSlot(a: SlotRef, b: SlotRef): boolean {
+function canHoldName(node: SourceRef['node']): boolean {
+  return isSubgraphInputNode(node) || canHoldOutputName(node)
+}
+
+function isSameSlot(a: SourceRef, b: SourceRef): boolean {
   return a.node === b.node && a.slot === b.slot
 }
 
-function otherNames(graph: NameGraph, output: SlotRef) {
-  return graph.nodes.flatMap((node) =>
-    node.outputs.flatMap((_, slot) =>
+function otherNames(graph: LGraph, output: SourceRef) {
+  return sources(graph).flatMap((node) =>
+    sourceSlots(node).flatMap((_, slot) =>
       isSameSlot({ node, slot }, output)
         ? []
         : storedNames(graph, { node, slot }).map((stored) => ({
@@ -70,40 +127,36 @@ function otherNames(graph: NameGraph, output: SlotRef) {
   )
 }
 
-function isSameType(a: SlotRef, b: SlotRef): boolean {
-  return (
-    String(a.node.outputs[a.slot]?.type) ===
-    String(b.node.outputs[b.slot]?.type)
+function slotType({ node, slot }: SourceRef): string {
+  return String(sourceSlots(node)[slot]?.type)
+}
+
+function sameTypeNames(graph: LGraph, output: SourceRef) {
+  return otherNames(graph, output).filter(
+    (named) => slotType(named) === slotType(output)
   )
 }
 
-function sameTypeNames(graph: NameGraph, output: SlotRef) {
-  return otherNames(graph, output).filter((named) => isSameType(named, output))
-}
-
 function writeNames(
-  graph: NameGraph,
-  output: SlotRef,
+  graph: Pick<LGraph, 'rootGraph'>,
+  output: SourceRef,
   names: OutputName[]
 ): void {
   if (names.length) graph.rootGraph.extra.outputNamesVersion = 1
   useOutputNameStore().set(
-    outputKeys(graph, output.node)[output.slot],
+    sourceKeys(graph, output.node)[output.slot],
     names.length ? names : undefined
   )
 }
 
-/** Gives an output a name, taking the next free `#n` when another output holds it, and returns the name it got; one call is not an undo step. */
+/** Gives an output a name, taking the next free `#n` when another output in its graph holds it, and returns the name it got; one call is not an undo step. */
 export function addName(
-  graph: NameGraph,
-  output: SlotRef,
+  graph: LGraph,
+  output: SourceRef,
   label: string
 ): string {
   const own = storedNames(graph, output)
-  if (
-    !canHoldOutputName(output.node) ||
-    own.some((stored) => stored.label === label)
-  )
+  if (!canHoldName(output.node) || own.some((stored) => stored.label === label))
     return label
   const taken = new Set(
     [...otherNames(graph, output), ...own].map(({ label }) => label)
@@ -121,7 +174,7 @@ export function addName(
 
 function relabelGetters(
   graph: LGraph,
-  output: SlotRef,
+  output: SourceRef,
   from: string,
   to: string
 ): void {
@@ -132,7 +185,7 @@ function relabelGetters(
     store.patch(scope, link.id, { label: to })
 }
 
-function claimName(graph: LGraph, output: SlotRef, label: string): string {
+function claimName(graph: LGraph, output: SourceRef, label: string): string {
   const unique = addName(graph, output, label)
   relabelGetters(graph, output, label, unique)
   return unique
@@ -149,7 +202,11 @@ export function claimedLabel(
   return claimedLabels.get(node)?.get(`${slot}:${label}`) ?? label
 }
 
-function removeName(graph: NameGraph, output: SlotRef, label: string): void {
+function removeName(
+  graph: Pick<LGraph, 'rootGraph'>,
+  output: SourceRef,
+  label: string
+): void {
   writeNames(
     graph,
     output,
@@ -168,7 +225,7 @@ export function readOutputNames(
 
 /** Moves a node's output names as its outputs moved, like their links: output `i` takes `previous[sources[i]]`, read by `readOutputNames` before the move, and names no source points at are dropped. */
 export function followOutputMoves(
-  graph: NameGraph,
+  graph: Pick<LGraph, 'rootGraph'>,
   node: Pick<LGraphNode, 'id' | 'outputs'>,
   previous: readonly (readonly OutputName[] | undefined)[],
   sources: readonly (number | undefined)[]
@@ -200,7 +257,7 @@ function labelOf(presentation: Readonly<LinkPresentation> | undefined) {
     : undefined
 }
 
-function getters(graph: LGraph, { node, slot, label }: NamedSlot): LLink[] {
+function getters(graph: LGraph, { node, slot, label }: NamedSource): LLink[] {
   const scope = graphScopeOf(graph)
   const store = useLinkPresentationStore()
   return outputLinks(graph, node.id, slot).filter(
@@ -222,7 +279,7 @@ export function isUnboundGetter(
   presentation: Readonly<LinkPresentation> | undefined
 ): boolean {
   const label = labelOf(presentation)
-  const node = graph.getNodeById(link.origin_id)
+  const node = sourceById(graph, link.origin_id)
   return (
     !!label &&
     !!node &&
@@ -230,12 +287,18 @@ export function isUnboundGetter(
   )
 }
 
+function holdsNames(graph: LGraph, node: SourceRef['node']): boolean {
+  return useOutputNameStore().hasNode(
+    graph.rootGraph.id,
+    isSubgraphInputNode(node) ? subgraphInputOwner(node.subgraph) : node.id
+  )
+}
+
 /** Names that no getter shows, each drawn as its own nametag at the output like a Set node without Getters. */
-export function getUnshownOutputNames(graph: LGraph): NamedSlot[] {
-  const store = useOutputNameStore()
-  return graph.nodes.flatMap((node) =>
-    store.hasNode(graph.rootGraph.id, node.id)
-      ? node.outputs.flatMap((_, slot) =>
+export function getUnshownOutputNames(graph: LGraph): NamedSource[] {
+  return sources(graph).flatMap((node) =>
+    holdsNames(graph, node)
+      ? sourceSlots(node).flatMap((_, slot) =>
           getOutputLabels(graph, { node, slot })
             .map((label) => ({ node, slot, label }))
             .filter((named) => !getters(graph, named).length)
@@ -251,12 +314,14 @@ export function getSetterCandidateNames(
 ): NamedSlot[] {
   const own = new Set(getOutputLabels(graph, output))
   return sameTypeNames(graph, output)
-    .map(({ node, slot, label }) => ({ node, slot, label }))
+    .flatMap(({ node, slot, label }) =>
+      isSubgraphInputNode(node) ? [] : [{ node, slot, label }]
+    )
     .filter((named) => !own.has(named.label) && getters(graph, named).length)
 }
 
-function moveOutputName(graph: LGraph, from: NamedSlot, to: SlotRef): void {
-  if (isSameSlot(from, to) || !canHoldOutputName(to.node)) return
+function moveOutputName(graph: LGraph, from: NamedSource, to: SourceRef): void {
+  if (isSameSlot(from, to) || !canHoldName(to.node)) return
   removeName(graph, from, from.label)
   claimName(graph, to, from.label)
 }
@@ -265,7 +330,7 @@ function moveOutputName(graph: LGraph, from: NamedSlot, to: SlotRef): void {
 export function inheritOutputName(
   graph: LGraph,
   presentation: Readonly<LinkPresentation> | undefined,
-  output: SlotRef
+  output: SourceRef
 ): void {
   const label = labelOf(presentation)
   if (label) claimName(graph, output, label)
@@ -278,7 +343,7 @@ export function adoptLegacyGetters(root: LGraph): void {
   for (const graph of [root, ...root.subgraphs.values()]) {
     const scope = graphScopeOf(graph)
     for (const link of graph.links.values()) {
-      const node = graph.getNodeById(link.origin_id)
+      const node = sourceById(graph, link.origin_id)
       if (node)
         inheritOutputName(
           graph,
@@ -304,8 +369,8 @@ export function canMoveLinkTo(
 export function carryOutputName(
   graph: LGraph,
   presentation: Readonly<LinkPresentation> | undefined,
-  from: SlotRef,
-  to: SlotRef
+  from: SourceRef,
+  to: SourceRef
 ): void {
   const label = labelOf(presentation)
   if (!label || !getOutputLabels(graph, from).includes(label)) return
@@ -313,30 +378,47 @@ export function carryOutputName(
   if (!getters(graph, named).length) moveOutputName(graph, named, to)
 }
 
+function canConnect(
+  { node, slot }: SourceRef,
+  input: LGraphNode,
+  inputSlot: INodeInputSlot
+): boolean {
+  return isSubgraphInputNode(node)
+    ? node.canConnectTo(input, inputSlot, node.slots[slot])
+    : node.canConnectTo(input, inputSlot, node.outputs[slot])
+}
+
+function connectFrom(
+  { node, slot }: SourceRef,
+  input: LGraphNode,
+  inputSlot: INodeInputSlot
+): LLink | undefined {
+  return isSubgraphInputNode(node)
+    ? node.slots[slot].connect(inputSlot, input)
+    : (node.connectSlots(node.outputs[slot], input, inputSlot, undefined) ??
+        undefined)
+}
+
 /** Connects a hidden link labelled `label` from an output to an input and names the output with it; one call is not an undo step. */
 export function connectGetter(
   graph: LGraph,
-  output: SlotRef,
+  output: SourceRef,
   input: SlotRef,
   label: string
 ): void {
-  if (!canHoldOutputName(output.node) || !canHoldOutputName(input.node)) return
-  const link = output.node.connectSlots(
-    output.node.outputs[output.slot],
-    input.node,
-    input.node.inputs[input.slot],
-    undefined
-  )
+  if (!canHoldName(output.node) || !canHoldOutputName(input.node)) return
+  const current = tracked(output)
+  const link = connectFrom(output, input.node, input.node.inputs[input.slot])
   if (!link) return
   useLinkPresentationStore().patch(graphScopeOf(graph), link.id, {
     hidden: true,
-    label: (label && claimName(graph, output, label)) || undefined
+    label: (label && claimName(graph, current(), label)) || undefined
   })
 }
 
 /** The name a getter from `output` shows when none is picked: its first name, else its slot's label. */
-export function defaultOutputLabel(graph: LGraph, output: SlotRef): string {
-  const slot = output.node.outputs[output.slot]
+export function defaultOutputLabel(graph: LGraph, output: SourceRef): string {
+  const slot = sourceSlots(output.node)[output.slot]
   return (
     getOutputLabels(graph, output)[0] ??
     (slot.label || slot.localized_name || slot.name)
@@ -347,24 +429,23 @@ export function defaultOutputLabel(graph: LGraph, output: SlotRef): string {
 export function connectWithHiddenLink(
   host: LinkMutationHost,
   graph: LGraph,
-  output: SlotRef,
+  output: SourceRef,
   input: SlotRef,
   label = defaultOutputLabel(graph, output)
 ): void {
   mutateLink(host, () => connectGetter(graph, output, input, label))
 }
 
-function moveGetters(graph: LGraph, from: NamedSlot, to: SlotRef): void {
+function moveGetters(
+  graph: LGraph,
+  from: NamedSource,
+  to: () => SourceRef
+): void {
   const scope = graphScopeOf(graph)
-  const toSlot = to.node.outputs[to.slot]
   for (const link of getters(graph, from)) {
     const input = graph.getNodeById(link.target_id)
     const inputSlot = input?.inputs[link.target_slot]
-    if (
-      !input ||
-      !inputSlot ||
-      !to.node.canConnectTo(input, inputSlot, toSlot)
-    ) {
+    if (!input || !inputSlot || !canConnect(to(), input, inputSlot)) {
       graph.removeLink(link.id)
       continue
     }
@@ -372,18 +453,19 @@ function moveGetters(graph: LGraph, from: NamedSlot, to: SlotRef): void {
       scope,
       link.id
     )
-    const moved = to.node.connectSlots(toSlot, input, inputSlot, undefined)
+    const moved = connectFrom(to(), input, inputSlot)
     transferLinkPresentation(scope, presentation, moved?.id)
   }
 }
 
-function rebind(graph: LGraph, holder: NamedSlot, output: SlotRef): void {
-  if (!canHoldOutputName(output.node)) return
-  moveGetters(graph, holder, output)
-  moveOutputName(graph, holder, output)
+function rebind(graph: LGraph, holder: NamedSource, output: SourceRef): void {
+  if (!canHoldName(output.node)) return
+  const current = tracked(output)
+  moveGetters(graph, holder, current)
+  moveOutputName(graph, holder, current())
 }
 
-function adoptUnlabelledLinks(graph: LGraph, output: SlotRef, label: string) {
+function adoptUnlabelledLinks(graph: LGraph, output: SourceRef, label: string) {
   const scope = graphScopeOf(graph)
   const store = useLinkPresentationStore()
   for (const link of outputLinks(graph, output.node.id, output.slot)) {
@@ -401,11 +483,11 @@ function adoptUnlabelledLinks(graph: LGraph, output: SlotRef, label: string) {
 export function setOutputName(
   host: LinkMutationHost,
   graph: LGraph,
-  output: SlotRef,
+  output: SourceRef,
   value: string
 ): void {
   const label = value.trim()
-  if (!label || !canHoldOutputName(output.node)) return
+  if (!label || !canHoldName(output.node)) return
   mutateLink(host, () => {
     const holder = sameTypeNames(graph, output).find(
       (named) => named.label === label
@@ -423,7 +505,7 @@ export function setOutputName(
 export function removeOutputName(
   host: LinkMutationHost,
   graph: LGraph,
-  named: NamedSlot
+  named: NamedSource
 ): void {
   mutateLink(host, () => {
     for (const link of getters(graph, named)) graph.removeLink(link.id)
@@ -435,19 +517,13 @@ export function removeOutputName(
 export function makeSetter(
   host: LinkMutationHost,
   graph: LGraph,
-  holder: NamedSlot,
-  output: SlotRef
+  holder: NamedSource,
+  output: SourceRef
 ): void {
   mutateLink(host, () => rebind(graph, holder, output))
 }
 
-function subgraphInputOf(graph: LGraph, link: LLink) {
-  return isSubgraph(graph) && link.origin_id === graph.inputNode.id
-    ? { subgraph: graph, input: graph.inputs[link.origin_slot] }
-    : undefined
-}
-
-/** Relabels hidden links as one undo step; their outputs gain the new name and lose an old one no getter shows any more, and a subgraph input they read takes the new name with all its getters. */
+/** Relabels hidden links as one undo step; their outputs gain the new name and lose an old one no getter shows any more. */
 export function renameNamedLinks(
   host: LinkMutationHost,
   graph: LGraph,
@@ -460,12 +536,7 @@ export function renameNamedLinks(
   mutateLink(host, () => {
     const renamed = linkIds.flatMap((linkId) => {
       const link = graph.getLink(linkId)
-      const read = link && subgraphInputOf(graph, link)
-      if (read && label) {
-        read.subgraph.renameInput(read.input, label)
-        return []
-      }
-      const node = link && graph.getNodeById(link.origin_id)
+      const node = link && sourceById(graph, link.origin_id)
       const previous = labelOf(store.getPresentation(scope, linkId))
       store.patch(scope, linkId, { label })
       return node ? [{ node, slot: link.origin_slot, previous }] : []
