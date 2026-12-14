@@ -1,9 +1,10 @@
 import { NodeSlotType } from '@comfyorg/graph-model/globalEnums'
 import { graphScopeOf } from '@comfyorg/graph-model/graphScopeId'
-import type { TWidgetValue } from '@comfyorg/graph-model/widgets'
+import type { IBaseWidget, TWidgetValue } from '@comfyorg/graph-model/widgets'
 import { reportError } from '@comfyorg/telemetry/reportError'
 
 import { growAutogrowInput } from '@/core/graph/widgets/dynamicWidgets'
+import type { GraphRemoveOptions } from '@/lib/litegraph/src/LGraph'
 import type { LGraph, LGraphNode } from '@/lib/litegraph/src/litegraph'
 import { LiteGraph } from '@/lib/litegraph/src/litegraph'
 import type { LLink } from '@/lib/litegraph/src/LLink'
@@ -113,48 +114,89 @@ function endpointUpdates(
   })
 }
 
-function notifyConnected(graph: LGraph, placed: readonly PlacedLink[]) {
-  for (const { rewired } of placed) {
-    const { link } = rewired
-    const source = graph.getNodeById(link.origin_id)
-    const target = graph.getNodeById(link.target_id)
-    try {
-      source?.onConnectionsChange?.(
-        NodeSlotType.OUTPUT,
-        link.origin_slot,
-        true,
-        link,
-        source.outputs[link.origin_slot]
-      )
-      target?.onConnectionsChange?.(
-        NodeSlotType.INPUT,
-        link.target_slot,
-        true,
-        link,
-        target.inputs[link.target_slot]
-      )
-    } catch (error) {
-      reportError(error, {
-        surface: 'graph',
-        errorType: 'failure_notifying_graph_rewrite'
-      })
-    }
+function notifyConnected(
+  node: LGraphNode | null,
+  type: NodeSlotType,
+  slot: number,
+  link: LLink
+) {
+  if (!node) return
+  const slots = type === NodeSlotType.INPUT ? node.inputs : node.outputs
+  try {
+    node.onConnectionsChange?.(type, slot, true, link, slots[slot])
+  } catch (error) {
+    reportError(error, {
+      surface: 'graph',
+      errorType: 'failure_notifying_graph_rewrite'
+    })
   }
 }
 
-function addAndConnect(
+function notifyPlacedLinks(graph: LGraph, placed: readonly PlacedLink[]) {
+  for (const { rewired } of placed) {
+    const { link } = rewired
+    notifyConnected(
+      graph.getNodeById(link.origin_id),
+      NodeSlotType.OUTPUT,
+      link.origin_slot,
+      link
+    )
+    notifyConnected(
+      graph.getNodeById(link.target_id),
+      NodeSlotType.INPUT,
+      link.target_slot,
+      link
+    )
+  }
+}
+
+function addNodes(graph: LGraph, nodes: readonly LGraphNode[]): boolean {
+  try {
+    for (const node of nodes) graph.add(node)
+    return true
+  } catch (error) {
+    reportError(error, {
+      surface: 'graph',
+      errorType: 'failure_adding_graph_rewrite_node'
+    })
+    return false
+  }
+}
+
+function removePastThrowingCallbacks(
   graph: LGraph,
-  created: ReadonlyMap<string, LGraphNode>,
-  placed: readonly PlacedLink[]
-): boolean {
-  for (const node of created.values()) graph.add(node)
+  node: LGraphNode,
+  options: GraphRemoveOptions
+) {
+  const linksBefore = graph.links.size
+  try {
+    graph.remove(node, options)
+  } catch (error) {
+    reportError(error, {
+      surface: 'graph',
+      errorType: 'failure_removing_graph_rewrite_node'
+    })
+  }
+  const severedLink = graph.links.size < linksBefore
+  if (node.graph === graph && severedLink)
+    removePastThrowingCallbacks(graph, node, options)
+}
+
+function removeNodes(
+  graph: LGraph,
+  nodes: readonly LGraphNode[],
+  options: GraphRemoveOptions = {}
+) {
+  for (const node of nodes) removePastThrowingCallbacks(graph, node, options)
+}
+
+function moveLinks(graph: LGraph, placed: readonly PlacedLink[]): boolean {
   const updates = endpointUpdates(graph, placed)
   const result =
     updates.length === placed.length
       ? useLinkStore().updateEndpoints(graphScopeOf(graph), updates)
       : undefined
   if (result?.ok) return true
-  for (const node of created.values()) graph.remove(node)
   reportError(result?.error ?? 'missing link topology', {
     surface: 'graph',
     errorType: 'failure_applying_graph_rewrite'
@@ -162,21 +204,48 @@ function addAndConnect(
   return false
 }
 
+function addAndConnect(
+  graph: LGraph,
+  created: ReadonlyMap<string, LGraphNode>,
+  placed: readonly PlacedLink[]
+): boolean {
+  const nodes = [...created.values()]
+  if (addNodes(graph, nodes) && moveLinks(graph, placed)) return true
+  removeNodes(
+    graph,
+    nodes.filter((node) => node.graph === graph),
+    { force: true }
+  )
+  return false
+}
+
+function setWidget(widget: IBaseWidget, value: TWidgetValue): boolean {
+  try {
+    widget.value = value
+    return true
+  } catch (error) {
+    reportError(error, {
+      surface: 'graph',
+      errorType: 'failure_setting_graph_rewrite_widget'
+    })
+    return false
+  }
+}
+
 function setWidgets(
   rewrite: GraphRewrite,
   created: ReadonlyMap<string, LGraphNode>
-) {
-  for (const spec of rewrite.add) {
-    const widgets = created.get(spec.key)?.widgets ?? []
-    for (const widget of widgets)
-      if (Object.hasOwn(spec.widgets, widget.name))
-        widget.value = spec.widgets[widget.name]
-  }
+): boolean {
+  return rewrite.add.every((spec) =>
+    (created.get(spec.key)?.widgets ?? [])
+      .filter((widget) => Object.hasOwn(spec.widgets, widget.name))
+      .every((widget) => setWidget(widget, spec.widgets[widget.name]))
+  )
 }
 
 /**
  * Applies a rewrite: adds its nodes, moves each kept link onto them, then removes the old nodes.
- * Returns false and leaves the graph unchanged when the rewrite no longer fits the graph.
+ * Returns false and leaves the graph unchanged when the rewrite no longer fits the graph, or a new node cannot be added or given its widget values.
  */
 export function applyGraphRewrite(
   graph: LGraph,
@@ -188,11 +257,11 @@ export function applyGraphRewrite(
   const created = createNodes(rewrite)
   const placed = created && placeLinks(rewrite, created)
   if (!created || !placed) return false
+  if (!setWidgets(rewrite, created)) return false
 
   if (!addAndConnect(graph, created, placed)) return false
-  setWidgets(rewrite, created)
-  notifyConnected(graph, placed)
-  for (const node of rewrite.remove) graph.remove(node)
+  notifyPlacedLinks(graph, placed)
+  removeNodes(graph, rewrite.remove)
   graph.incrementVersion()
   return true
 }

@@ -86,7 +86,7 @@ test.describe(
     }) => {
       await comfyPage.canvasOps.rightClick(640, 620)
       await expect(comfyPage.contextMenu.menuItem('Repair')).toBeVisible()
-      await comfyPage.contextMenu.clickLitegraphMenuItem(convertAll)
+      await comfyPage.contextMenu.clickMenuEntry(convertAll)
 
       await expect(
         comfyPage.toast.withText('Converted 4 math nodes to Math Expression')

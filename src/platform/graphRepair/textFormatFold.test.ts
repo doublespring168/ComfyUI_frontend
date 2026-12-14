@@ -1,10 +1,12 @@
+import { reportError } from '@comfyorg/telemetry/reportError'
 import {
   assert,
   beforeEach,
   describe,
   expect,
   it,
-  onTestFinished
+  onTestFinished,
+  vi
 } from 'vitest'
 
 import {
@@ -21,6 +23,8 @@ import { transformInputSpecV1ToV2 } from '@comfyorg/object-info-parser/migration
 import { planExpressionFold } from './expressionFold'
 import { applyGraphRewrite } from './graphRewrite'
 import { textFormatFold } from './textFormatFold'
+
+vi.mock(import('@comfyorg/telemetry/reportError'))
 
 const variableNames = 'abcdefghijklmnopqrstuvwxyz'.split('')
 
@@ -539,5 +543,147 @@ describe('applyGraphRewrite', () => {
 
     expect(applied).toBe(false)
     expect(graph.nodes).toEqual([node])
+  })
+
+  it('gives Format Text its next free input even when the source connection callback throws', () => {
+    const graph = new LGraph()
+    const source = textSource(graph, 'Subject')
+    concatenate(graph, source, 'b')
+    const failure = new Error('source extension failed')
+    source.onConnectionsChange = () => {
+      throw failure
+    }
+
+    const { applied } = foldAll(graph)
+
+    expect(applied).toEqual([true])
+    const [format] = formatNodes(graph)
+    expect(format.inputs.map((input) => input.name)).toEqual([
+      'values',
+      'values.a',
+      'values.b',
+      'f_string'
+    ])
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(failure, {
+      surface: 'graph',
+      errorType: 'failure_notifying_graph_rewrite'
+    })
+  })
+
+  it('leaves the graph unchanged when the add hook of the new node throws', () => {
+    const graph = new LGraph()
+    const node = concatenate(graph, 'a', 'b')
+    const [rewrite] = planExpressionFold(
+      graph,
+      graph.nodes,
+      textFormatFold
+    ).rewrites
+    const failure = new Error('extension add hook failed')
+    LiteGraph.registered_node_types.StringFormat.prototype.onAdded = () => {
+      throw failure
+    }
+
+    const applied = applyGraphRewrite(graph, rewrite)
+
+    expect(applied).toBe(false)
+    expect(graph.nodes).toEqual([node])
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(failure, {
+      surface: 'graph',
+      errorType: 'failure_adding_graph_rewrite_node'
+    })
+  })
+
+  it('takes back a new node whose add hook refuses removal before it throws', () => {
+    const graph = new LGraph()
+    const node = concatenate(graph, 'a', 'b')
+    const [rewrite] = planExpressionFold(
+      graph,
+      graph.nodes,
+      textFormatFold
+    ).rewrites
+    LiteGraph.registered_node_types.StringFormat.prototype.onAdded = function (
+      this: LGraphNode
+    ) {
+      this.ignore_remove = true
+      throw new Error('extension add hook failed')
+    }
+
+    const applied = applyGraphRewrite(graph, rewrite)
+
+    expect(applied).toBe(false)
+    expect(graph.nodes).toEqual([node])
+  })
+
+  it('leaves the graph unchanged when a widget of the new node rejects its value', () => {
+    const graph = new LGraph()
+    const source = textSource(graph, 'Subject')
+    const node = concatenate(graph, source, 'b')
+    const sink = textSink(graph)
+    node.connect(0, sink, 0)
+    const [rewrite] = planExpressionFold(
+      graph,
+      graph.nodes,
+      textFormatFold
+    ).rewrites
+    const failure = new Error('extension widget setter failed')
+    LiteGraph.registered_node_types.StringFormat.prototype.onNodeCreated =
+      function (this: LGraphNode) {
+        const widget = this.widgets?.find(({ name }) => name === 'f_string')
+        assert.exists(widget)
+        Object.defineProperty(widget, 'value', {
+          set() {
+            throw failure
+          }
+        })
+      }
+
+    const applied = applyGraphRewrite(graph, rewrite)
+
+    expect(applied).toBe(false)
+    expect(graph.nodes).toEqual([source, node, sink])
+    expect(inputLink(graph, sink.id, 0)?.origin_id).toBe(node.id)
+    expect(inputLink(graph, node.id, 0)?.origin_id).toBe(source.id)
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(failure, {
+      surface: 'graph',
+      errorType: 'failure_setting_graph_rewrite_widget'
+    })
+  })
+
+  it('removes the whole chain when a disconnection callback of one node throws', () => {
+    const graph = new LGraph()
+    const first = concatenate(graph, 'a', 'b')
+    concatenate(graph, first, 'c')
+    const failure = new Error('extension disconnection callback failed')
+    first.onConnectionsChange = (_type, _slot, connected) => {
+      if (!connected) throw failure
+    }
+
+    const { applied } = foldAll(graph)
+
+    expect(applied).toEqual([true])
+    expect(titlesIn(graph)).toEqual(['Format Text'])
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(failure, {
+      surface: 'graph',
+      errorType: 'failure_removing_graph_rewrite_node'
+    })
+  })
+
+  it('removes the rest of the chain when the removal hook of one node throws', () => {
+    const graph = new LGraph()
+    const first = concatenate(graph, 'a', 'b')
+    const last = concatenate(graph, first, 'c')
+    const failure = new Error('extension removal hook failed')
+    last.onRemoved = () => {
+      throw failure
+    }
+
+    const { applied } = foldAll(graph)
+
+    expect(applied).toEqual([true])
+    expect(titlesIn(graph)).toEqual(['Format Text'])
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(failure, {
+      surface: 'graph',
+      errorType: 'failure_removing_graph_rewrite_node'
+    })
   })
 })
