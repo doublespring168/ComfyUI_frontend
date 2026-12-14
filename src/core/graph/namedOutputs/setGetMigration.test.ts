@@ -3,7 +3,7 @@ import { assert, describe, expect, it, vi } from 'vitest'
 import { graphScopeOf } from '@comfyorg/graph-model/graphScopeId'
 
 import { LGraph } from '@/lib/litegraph/src/litegraph'
-import type { LGraphNode } from '@/lib/litegraph/src/litegraph'
+import type { LGraphNode, Subgraph } from '@/lib/litegraph/src/litegraph'
 import { createTestNode } from '@/lib/litegraph/src/__fixtures__/nodeHelpers'
 import {
   createTestSubgraph,
@@ -12,7 +12,11 @@ import {
 import { inputLink } from '@/lib/litegraph/src/node/slotLinks'
 import { useLinkPresentationStore } from '@/stores/linkPresentationStore'
 
-import { getOutputLabels, setOutputName } from './namedOutputs'
+import {
+  getOutputLabels,
+  renameNamedLinks,
+  setOutputName
+} from './namedOutputs'
 import {
   convertSetGetNodesToNamedLinks,
   hasConvertibleSetGetNodes
@@ -244,7 +248,7 @@ describe('convertSetGetNodesToNamedLinks', () => {
     }
   )
 
-  it('reads a parent Set node inside a subgraph through a new subgraph input fed by a hidden named link', () => {
+  it('reads a parent Set node inside a subgraph through a new subgraph input fed by a hidden named link, whose consumers are getters of the input', () => {
     const subgraph = createTestSubgraph()
     const graph = subgraph.rootGraph
     graph.subgraphs.set(subgraph.id, subgraph)
@@ -267,7 +271,10 @@ describe('convertSetGetNodesToNamedLinks', () => {
     expect(subgraph.inputs.map(({ name, type }) => ({ name, type }))).toEqual([
       { name: 'clip', type: 'CLIP' }
     ])
-    expect(linkInto(subgraph, innerEncoder).origin).toBe(subgraph.inputNode.id)
+    expect(linkInto(subgraph, innerEncoder)).toEqual({
+      origin: subgraph.inputNode.id,
+      presentation: { hidden: true, label: 'clip' }
+    })
     expect(linkInto(graph, instance)).toEqual({
       origin: loader.id,
       presentation: { hidden: true, label: 'clip' }
@@ -275,6 +282,52 @@ describe('convertSetGetNodesToNamedLinks', () => {
     expect(getOutputLabels(graph, { node: loader, slot: 0 })).toEqual(['clip'])
     expect(events).toEqual(['before', 'after'])
   })
+
+  it.for([
+    {
+      renamed: 'the subgraph input',
+      rename: (subgraph: Subgraph) => {
+        subgraph.renameInput(subgraph.inputs[0], 'text encoder')
+      }
+    },
+    {
+      renamed: 'one of its getters',
+      rename: (subgraph: Subgraph, encoder: LGraphNode) => {
+        const link = inputLink(subgraph, encoder.id, 0)
+        assert.exists(link)
+        renameNamedLinks(createHost(), subgraph, [link.id], ' text encoder ')
+      }
+    }
+  ])(
+    'renames a promoted subgraph input and all its getters when $renamed is renamed',
+    ({ rename }) => {
+      const subgraph = createTestSubgraph()
+      const graph = subgraph.rootGraph
+      graph.subgraphs.set(subgraph.id, subgraph)
+      graph.add(createTestSubgraphNode(subgraph))
+      const loader = createTestNode(graph, [], ['CLIP'], 'Loader')
+      const setter = addSetGet(graph, 'SetNode', 'clip')
+      const innerGetter = addSetGet(subgraph, 'GetNode', 'clip')
+      const innerEncoder = createTestNode(subgraph, ['CLIP'], [], 'Encoder')
+      const innerSampler = createTestNode(subgraph, ['CLIP'], [], 'Sampler')
+      loader.connect(0, setter, 0)
+      innerGetter.connect(0, innerEncoder, 0)
+      innerGetter.connect(0, innerSampler, 0)
+      convertSetGetNodesToNamedLinks(createHost(), graph)
+
+      rename(subgraph, innerEncoder)
+
+      expect([
+        subgraph.inputs[0].displayName,
+        linkInto(subgraph, innerEncoder).presentation,
+        linkInto(subgraph, innerSampler).presentation
+      ]).toEqual([
+        'text encoder',
+        { hidden: true, label: 'text encoder' },
+        { hidden: true, label: 'text encoder' }
+      ])
+    }
+  )
 
   it('keeps a Set node two subgraph levels above its Get node, while other pairs convert', () => {
     const inner = createTestSubgraph()

@@ -1,4 +1,5 @@
 import type { LGraph, LGraphNode } from '@comfyorg/graph-model/entityRegistry'
+import { graphScopeOf } from '@comfyorg/graph-model/graphScopeId'
 import { groupBy } from 'es-toolkit'
 
 import { LiteGraph } from '@/lib/litegraph/src/litegraph'
@@ -7,6 +8,7 @@ import { mutateLink } from '@/lib/litegraph/src/canvas/linkVisibility'
 import type { LinkMutationHost } from '@/lib/litegraph/src/canvas/linkVisibility'
 import { inputLink, outputLinks } from '@/lib/litegraph/src/node/slotLinks'
 import type { SubgraphInput } from '@/lib/litegraph/src/subgraph/SubgraphInput'
+import { useLinkPresentationStore } from '@/stores/linkPresentationStore'
 
 import { addName, canHoldOutputName, connectGetter } from './namedOutputs'
 import type { SlotRef } from './namedOutputs'
@@ -232,8 +234,15 @@ function instanceSlot(node: SubgraphNode, input: SubgraphInput): SlotRef {
 function promote(promotion: Promotion): boolean {
   const { subgraph, name, type, inner, instances } = promotion
   const input = subgraph.addInput(name, type)
-  for (const { target } of inner)
-    input.connect(target.node.inputs[target.slot], target.node)
+  const scope = graphScopeOf(subgraph)
+  for (const { target } of inner) {
+    const link = input.connect(target.node.inputs[target.slot], target.node)
+    if (link)
+      useLinkPresentationStore().patch(scope, link.id, {
+        hidden: true,
+        label: input.displayName
+      })
+  }
   for (const { graph, node, pair } of instances)
     connectGetter(
       graph,
@@ -321,7 +330,7 @@ export function hasConvertibleSetGetNodes(root: LGraph): boolean {
 
 /**
  * Replaces each KJNodes or Easy-Use Set/Get node pair with its source output named after it and hidden links from that output, in every graph, as one undo step.
- * A Get node inside a subgraph whose Set node is in the graph of every instance of that subgraph reads it through a new subgraph input fed by a hidden named link.
+ * A Get node inside a subgraph whose Set node is in the graph of every instance of that subgraph reads it through a new subgraph input fed by a hidden named link, and its consumers become getters of that input's name.
  * Set nodes without an input, names set twice in one graph, other Get nodes with no Set node in their own graph and every Set node of their name, and pairs with a refused replacement link stay.
  */
 export function convertSetGetNodesToNamedLinks(
