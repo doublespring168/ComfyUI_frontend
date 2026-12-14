@@ -269,7 +269,10 @@ describe('folding Concatenate Text chains into Format Text', () => {
       ...textFormatFold,
       templates: {
         StringConcatenate: {
-          template: { expression: '{string_a}{string_b}{string_a}', output: 0 }
+          template: {
+            expression: '{string_a}{string_b}{string_a}',
+            output: 'STRING'
+          }
         }
       }
     })
