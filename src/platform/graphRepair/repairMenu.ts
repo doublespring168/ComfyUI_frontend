@@ -5,10 +5,6 @@ import type {
 } from '@/lib/litegraph/src/litegraph'
 import { LGraphNode } from '@/lib/litegraph/src/litegraph'
 import {
-  canvasExpressionFoldRepairs,
-  nodeExpressionFoldRepairs
-} from '@/platform/graphRepair/expressionFoldRepair'
-import {
   canvasPrimitiveRepair,
   nodePrimitiveRepair
 } from '@/platform/graphRepair/primitiveNodeRepair'
@@ -16,6 +12,10 @@ import {
   canvasRerouteRepair,
   nodeRerouteRepair
 } from '@/platform/graphRepair/rerouteNodeRepair'
+import {
+  canvasRewriteRepairs,
+  nodeRewriteRepairs
+} from '@/platform/graphRepair/rewriteRepair'
 import { coreEquivalentRepair } from '@/platform/workflowErrors/nodeReplacement/coreEquivalentRepair'
 
 /** An eligible repair action for one menu invocation. */
@@ -43,7 +43,7 @@ export function getNodeRepairItems(
     coreEquivalentRepair(nodes),
     nodePrimitiveRepair(graph, nodes),
     nodeRerouteRepair(graph, nodes),
-    ...nodeExpressionFoldRepairs(graph, nodes)
+    ...nodeRewriteRepairs(graph, nodes)
   ])
 }
 
@@ -54,7 +54,7 @@ export function getCanvasRepairItems(canvas: LGraphCanvas): RepairMenuItem[] {
   return compact([
     canvasPrimitiveRepair(graph),
     canvasRerouteRepair(graph),
-    ...canvasExpressionFoldRepairs(graph)
+    ...canvasRewriteRepairs(graph)
   ])
 }
 
