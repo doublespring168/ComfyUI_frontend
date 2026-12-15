@@ -7,7 +7,6 @@ import type {
 import { graphScopeOf } from '@comfyorg/graph-model/graphScopeId'
 import type { LinkId } from '@comfyorg/graph-model/linkId'
 import type { LinkPresentation } from '@comfyorg/graph-model/linkPresentation'
-import type { INodeInputSlot } from '@comfyorg/graph-model/slots'
 import { uniqueName } from '@comfyorg/graph-model/widgetId'
 
 import { transferLinkPresentation } from '@/core/graph/transferLinkPresentation'
@@ -17,10 +16,15 @@ import type { LinkMutationHost } from '@/lib/litegraph/src/canvas/linkVisibility
 import { outputLinks } from '@/lib/litegraph/src/node/slotLinks'
 import {
   isSubgraphInputNode,
+  isSubgraphOutputNode,
   sourceNodeById,
-  sourceSlots
-} from '@/lib/litegraph/src/subgraph/sourceNode'
-import type { SourceNode } from '@/lib/litegraph/src/subgraph/sourceNode'
+  sourceSlots,
+  targetNodeById
+} from '@/lib/litegraph/src/subgraph/linkEndNodes'
+import type {
+  SourceNode,
+  TargetNode
+} from '@/lib/litegraph/src/subgraph/linkEndNodes'
 import { useLinkPresentationStore } from '@/stores/linkPresentationStore'
 import {
   outputKeys,
@@ -40,6 +44,12 @@ export interface SlotRef {
 /** An output that holds names: a node output, or a subgraph input as its subgraph reads it. */
 export interface SourceRef {
   node: SourceNode
+  slot: number
+}
+
+/** An input a getter can arrive at: a node input, or a subgraph output as its subgraph feeds it. */
+export interface TargetRef {
+  node: TargetNode
   slot: number
 }
 
@@ -90,6 +100,11 @@ export function canHoldOutputName(node: Pick<LGraphNode, 'type'>): boolean {
 /** Whether a link source can hold names: a subgraph input, or a node that takes part in named links. */
 export function canHoldName(node: SourceNode): boolean {
   return isSubgraphInputNode(node) || canHoldOutputName(node)
+}
+
+/** Whether a link target can take a getter: a subgraph output, or a node that takes part in named links. */
+export function canTakeGetter(node: TargetNode): boolean {
+  return isSubgraphOutputNode(node) || canHoldOutputName(node)
 }
 
 function isSameSlot(a: SourceRef, b: SourceRef): boolean {
@@ -304,14 +319,13 @@ export function getSetterCandidateNames(
 /** The names held by outputs that can connect to `input`, which it can take a getter of. */
 export function getConnectableNames(
   graph: LGraph,
-  input: SlotRef
+  input: TargetRef
 ): NamedSource[] {
-  const inputSlot = input.node.inputs[input.slot]
   return sources(graph)
     .filter(canHoldName)
     .flatMap((node) =>
       sourceSlots(node).flatMap((_, slot) =>
-        canConnect({ node, slot }, input.node, inputSlot)
+        canConnect({ node, slot }, input)
           ? getOutputLabels(graph, { node, slot }).map((label) => ({
               node,
               slot,
@@ -380,38 +394,55 @@ export function carryOutputName(
   if (!getters(graph, named).length) moveOutputName(graph, named, to)
 }
 
-/** Whether a link may connect an output to an input. */
+/** Whether a link may connect an output to an input; a subgraph input never feeds its subgraph's output directly. */
 export function canConnect(
   { node, slot }: SourceRef,
-  input: LGraphNode,
-  inputSlot: INodeInputSlot
+  input: TargetRef
 ): boolean {
+  if (isSubgraphOutputNode(input.node)) {
+    const inputSlot = input.node.slots[input.slot]
+    return (
+      !!inputSlot &&
+      !isSubgraphInputNode(node) &&
+      node.canConnectTo(input.node, inputSlot, node.outputs[slot])
+    )
+  }
+  const inputSlot = input.node.inputs[input.slot]
+  if (!inputSlot) return false
   return isSubgraphInputNode(node)
-    ? node.canConnectTo(input, inputSlot, node.slots[slot])
-    : node.canConnectTo(input, inputSlot, node.outputs[slot])
+    ? node.canConnectTo(input.node, inputSlot, node.slots[slot])
+    : node.canConnectTo(input.node, inputSlot, node.outputs[slot])
 }
 
 function connectFrom(
   { node, slot }: SourceRef,
-  input: LGraphNode,
-  inputSlot: INodeInputSlot
+  input: TargetRef
 ): LLink | undefined {
+  if (isSubgraphOutputNode(input.node))
+    return isSubgraphInputNode(node)
+      ? undefined
+      : input.node.slots[input.slot].connect(node.outputs[slot], node)
+  const inputSlot = input.node.inputs[input.slot]
   return isSubgraphInputNode(node)
-    ? node.slots[slot].connect(inputSlot, input)
-    : (node.connectSlots(node.outputs[slot], input, inputSlot, undefined) ??
-        undefined)
+    ? node.slots[slot].connect(inputSlot, input.node)
+    : (node.connectSlots(
+        node.outputs[slot],
+        input.node,
+        inputSlot,
+        undefined
+      ) ?? undefined)
 }
 
 /** Connects a hidden link labelled `label` from an output to an input and names the output with it; one call is not an undo step. */
 export function connectGetter(
   graph: LGraph,
   output: SourceRef,
-  input: SlotRef,
+  input: TargetRef,
   label: string
 ): void {
-  if (!canHoldName(output.node) || !canHoldOutputName(input.node)) return
+  if (!canHoldName(output.node) || !canTakeGetter(input.node)) return
   const current = tracked(output)
-  const link = connectFrom(output, input.node, input.node.inputs[input.slot])
+  const link = connectFrom(output, input)
   if (!link) return
   useLinkPresentationStore().patch(graphScopeOf(graph), link.id, {
     hidden: true,
@@ -433,7 +464,7 @@ export function connectWithHiddenLink(
   host: LinkMutationHost,
   graph: LGraph,
   output: SourceRef,
-  input: SlotRef,
+  input: TargetRef,
   label = defaultOutputLabel(graph, output)
 ): void {
   mutateLink(host, () => connectGetter(graph, output, input, label))
@@ -446,9 +477,9 @@ function moveGetters(
 ): void {
   const scope = graphScopeOf(graph)
   for (const link of getters(graph, from)) {
-    const input = graph.getNodeById(link.target_id)
-    const inputSlot = input?.inputs[link.target_slot]
-    if (!input || !inputSlot || !canConnect(to(), input, inputSlot)) {
+    const node = targetNodeById(graph, link.target_id)
+    const input = node && { node, slot: link.target_slot }
+    if (!input || !canConnect(to(), input)) {
       graph.removeLink(link.id)
       continue
     }
@@ -456,7 +487,7 @@ function moveGetters(
       scope,
       link.id
     )
-    const moved = connectFrom(to(), input, inputSlot)
+    const moved = connectFrom(to(), input)
     transferLinkPresentation(scope, presentation, moved?.id)
   }
 }
@@ -573,10 +604,10 @@ export function convertOutputsToNamedLinks(
   const outputs = nodes.filter(canHoldOutputName).flatMap((node) =>
     node.outputs.flatMap((_, slot) => {
       const links = outputLinks(graph, node.id, slot).filter((link) => {
-        const target = graph.getNodeById(link.target_id)
+        const target = targetNodeById(graph, link.target_id)
         return (
           !!target &&
-          canHoldOutputName(target) &&
+          canTakeGetter(target) &&
           !labelOf(store.getPresentation(scope, link.id))
         )
       })
