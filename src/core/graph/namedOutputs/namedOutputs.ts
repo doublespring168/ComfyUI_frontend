@@ -402,13 +402,11 @@ export function canConnect(
   if (isSubgraphOutputNode(input.node)) {
     const inputSlot = input.node.slots[input.slot]
     return (
-      !!inputSlot &&
       !isSubgraphInputNode(node) &&
       node.canConnectTo(input.node, inputSlot, node.outputs[slot])
     )
   }
   const inputSlot = input.node.inputs[input.slot]
-  if (!inputSlot) return false
   return isSubgraphInputNode(node)
     ? node.canConnectTo(input.node, inputSlot, node.slots[slot])
     : node.canConnectTo(input.node, inputSlot, node.outputs[slot])
