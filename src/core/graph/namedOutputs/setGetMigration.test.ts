@@ -255,43 +255,48 @@ describe('convertSetGetNodesToNamedLinks', () => {
     }
   )
 
-  it('reads a parent Set node inside a subgraph through a new subgraph input fed by a hidden named link, whose consumers are getters of the input', () => {
-    const subgraph = createTestSubgraph()
-    const graph = subgraph.rootGraph
-    graph.subgraphs.set(subgraph.id, subgraph)
-    const instance = graph.add(createTestSubgraphNode(subgraph))
-    assert.exists(instance)
-    const loader = createTestNode(graph, [], ['CLIP'], 'Loader')
-    const setter = addSetGet(graph, 'SetNode', 'clip')
-    const innerGetter = addSetGet(subgraph, 'GetNode', 'clip')
-    const innerEncoder = createTestNode(subgraph, ['CLIP'], [], 'Encoder')
-    loader.connect(0, setter, 0)
-    innerGetter.connect(0, innerEncoder, 0)
-    const events: string[] = []
+  it.for(['clip', '__proto__'])(
+    'promotes a parent Set named %s into a subgraph input that holds the name for its getters',
+    (name) => {
+      const subgraph = createTestSubgraph()
+      const graph = subgraph.rootGraph
+      graph.subgraphs.set(subgraph.id, subgraph)
+      const instance = graph.add(createTestSubgraphNode(subgraph))
+      assert.exists(instance)
+      const loader = createTestNode(graph, [], ['CLIP'], 'Loader')
+      const setter = addSetGet(graph, 'SetNode', name)
+      const innerGetter = addSetGet(subgraph, 'GetNode', name)
+      const innerEncoder = createTestNode(subgraph, ['CLIP'], [], 'Encoder')
+      loader.connect(0, setter, 0)
+      innerGetter.connect(0, innerEncoder, 0)
+      const events: string[] = []
 
-    expect(convertSetGetNodesToNamedLinks(createHost(events), graph)).toBe(true)
+      expect(convertSetGetNodesToNamedLinks(createHost(events), graph)).toBe(
+        true
+      )
 
-    expect([
-      graph.getNodeById(setter.id),
-      subgraph.getNodeById(innerGetter.id)
-    ]).toEqual([null, null])
-    expect(subgraph.inputs.map(({ name, type }) => ({ name, type }))).toEqual([
-      { name: 'clip', type: 'CLIP' }
-    ])
-    expect(
-      getOutputLabels(subgraph, { node: subgraph.inputNode, slot: 0 })
-    ).toEqual(['clip'])
-    expect(linkInto(subgraph, innerEncoder)).toEqual({
-      origin: subgraph.inputNode.id,
-      presentation: { hidden: true, label: 'clip' }
-    })
-    expect(linkInto(graph, instance)).toEqual({
-      origin: loader.id,
-      presentation: { hidden: true, label: 'clip' }
-    })
-    expect(getOutputLabels(graph, { node: loader, slot: 0 })).toEqual(['clip'])
-    expect(events).toEqual(['before', 'after'])
-  })
+      expect([
+        graph.getNodeById(setter.id),
+        subgraph.getNodeById(innerGetter.id)
+      ]).toEqual([null, null])
+      expect(subgraph.inputs.map(({ name, type }) => ({ name, type }))).toEqual(
+        [{ name, type: 'CLIP' }]
+      )
+      expect(
+        getOutputLabels(subgraph, { node: subgraph.inputNode, slot: 0 })
+      ).toEqual([name])
+      expect(linkInto(subgraph, innerEncoder)).toEqual({
+        origin: subgraph.inputNode.id,
+        presentation: { hidden: true, label: name }
+      })
+      expect(linkInto(graph, instance)).toEqual({
+        origin: loader.id,
+        presentation: { hidden: true, label: name }
+      })
+      expect(getOutputLabels(graph, { node: loader, slot: 0 })).toEqual([name])
+      expect(events).toEqual(['before', 'after'])
+    }
+  )
 
   function promoteClipIntoSubgraph() {
     const subgraph = createTestSubgraph()
@@ -348,6 +353,25 @@ describe('convertSetGetNodesToNamedLinks', () => {
         slot: 0
       })
     ).toEqual(['clip', 'text encoder'])
+  })
+
+  it('keeps all original fanout links when one consumer refuses conversion', () => {
+    const graph = new LGraph()
+    const source = createTestNode(graph, [], ['CLIP'], 'Source')
+    const setter = addSetGet(graph, 'SetNode', 'clip')
+    const getter = addSetGet(graph, 'GetNode', 'clip')
+    const first = createTestNode(graph, ['CLIP'], [], 'First encoder')
+    const second = createTestNode(graph, ['CLIP'], [], 'Second encoder')
+    source.connect(0, setter, 0)
+    const firstLink = getter.connect(0, first, 0)
+    const secondLink = getter.connect(0, second, 0)
+    second.onConnectInput = () => false
+
+    expect(convertSetGetNodesToNamedLinks(createHost(), graph)).toBe(false)
+
+    expect(inputLink(graph, first.id, 0)).toBe(firstLink)
+    expect(inputLink(graph, second.id, 0)).toBe(secondLink)
+    expect(getOutputLabels(graph, { node: source, slot: 0 })).toEqual([])
   })
 
   it('keeps a Set node two subgraph levels above its Get node, while other pairs convert', () => {
@@ -478,14 +502,17 @@ describe('convertSetGetNodesToNamedLinks', () => {
     const innerGetter = addSetGet(subgraph, 'GetNode', 'clip')
     const innerEncoder = createTestNode(subgraph, ['CLIP'], [], 'Encoder')
     loader.connect(0, setter, 0)
-    innerGetter.connect(0, innerEncoder, 0)
+    const original = innerGetter.connect(0, innerEncoder, 0)
+    innerEncoder.onConnectInput = (_slot, _type, _output, origin) =>
+      origin !== innerGetter
 
-    convertSetGetNodesToNamedLinks(createHost(), graph)
+    expect(convertSetGetNodesToNamedLinks(createHost(), graph)).toBe(false)
 
     expect(subgraph.inputs).toEqual([])
     expect(instance.inputs).toEqual([])
     expect(subgraph.getNodeById(innerGetter.id)).toBe(innerGetter)
-    expect(linkInto(subgraph, innerEncoder).origin).toBe(innerGetter.id)
+    expect(inputLink(subgraph, innerEncoder.id, 0)).toBe(original)
     expect(graph.getNodeById(setter.id)).toBe(setter)
+    expect(getOutputLabels(graph, { node: loader, slot: 0 })).toEqual([])
   })
 })
