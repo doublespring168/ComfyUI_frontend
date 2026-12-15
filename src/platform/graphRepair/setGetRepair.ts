@@ -75,7 +75,15 @@ function repairItem(
   return {
     id,
     label: label(count),
-    action: () => convertSetGetNodes(canvas, root, scope)
+    action: () => {
+      if (
+        canvas.graph?.rootGraph !== root ||
+        canvas.state.readOnly ||
+        canvas.selectOnly
+      )
+        return
+      convertSetGetNodes(canvas, root, scope)
+    }
   }
 }
 
