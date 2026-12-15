@@ -589,7 +589,8 @@ export function useCoreCommands(): ComfyCommand[] {
       mutatesGraph: true,
       function: () => {
         const { canvas } = useApp()
-        if (canvas.graph) convertSetGetNodes(canvas, canvas.graph.rootGraph)
+        if (!canvas.graph || canvas.state.readOnly) return
+        convertSetGetNodes(canvas, canvas.graph.rootGraph)
       }
     },
     {
@@ -600,8 +601,8 @@ export function useCoreCommands(): ComfyCommand[] {
       mutatesGraph: true,
       function: () => {
         const { canvas } = useApp()
-        if (canvas.graph)
-          convertUseEverywhereNodes(canvas, canvas.graph.rootGraph)
+        if (!canvas.graph || canvas.state.readOnly) return
+        convertUseEverywhereNodes(canvas, canvas.graph.rootGraph)
       }
     },
     {

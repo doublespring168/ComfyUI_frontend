@@ -1,5 +1,6 @@
 import type { LGraph, LGraphNode } from '@comfyorg/graph-model/entityRegistry'
 import { LGraphEventMode } from '@comfyorg/graph-model/globalEnums'
+import { graphScopeOf } from '@comfyorg/graph-model/graphScopeId'
 import { toNodeId } from '@comfyorg/graph-model/nodeId'
 import type { NodeId } from '@comfyorg/graph-model/nodeId'
 import { z } from 'zod'
@@ -7,11 +8,11 @@ import { z } from 'zod'
 import { mutateLink } from '@/lib/litegraph/src/canvas/linkVisibility'
 import type { LinkMutationHost } from '@/lib/litegraph/src/canvas/linkVisibility'
 import { inputLink } from '@/lib/litegraph/src/node/slotLinks'
+import { useLinkPresentationStore } from '@/stores/linkPresentationStore'
 
 import {
   addName,
   canHoldOutputName,
-  connectGetter,
   defaultOutputLabel,
   getOutputLabels
 } from './namedOutputs'
@@ -197,16 +198,21 @@ function connectTarget(
   target: SlotRef,
   name: string
 ): boolean {
-  if (canHoldOutputName(target.node)) connectGetter(graph, source, target, name)
-  else
-    source.node.connectSlots(
-      source.node.outputs[source.slot],
-      target.node,
-      target.node.inputs[target.slot],
-      undefined
-    )
+  source.node.connectSlots(
+    source.node.outputs[source.slot],
+    target.node,
+    target.node.inputs[target.slot],
+    undefined
+  )
   const link = inputLink(graph, target.node.id, target.slot)
-  return link?.origin_id === source.node.id && link.origin_slot === source.slot
+  if (link?.origin_id !== source.node.id || link.origin_slot !== source.slot)
+    return false
+  if (canHoldOutputName(target.node))
+    useLinkPresentationStore().patch(graphScopeOf(graph), link.id, {
+      hidden: true,
+      label: name
+    })
+  return true
 }
 
 function applyBroadcasts(

@@ -143,7 +143,15 @@ function repairItem(
     label: scope
       ? t(`${migration.messages}.convertSelected`, { count }, count)
       : t(`${migration.messages}.convertAll`),
-    action: () => convertNodes(migration, canvas, root, scope)
+    action: () => {
+      if (
+        canvas.graph?.rootGraph !== root ||
+        canvas.state.readOnly ||
+        canvas.selectOnly
+      )
+        return
+      convertNodes(migration, canvas, root, scope)
+    }
   }
 }
 
