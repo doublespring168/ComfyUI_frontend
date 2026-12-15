@@ -187,6 +187,22 @@ describe('TelemetryRegistry', () => {
     expect(a.trackCustomDeploymentEvent).toHaveBeenCalledExactlyOnceWith(event)
   })
 
+  it('dispatches a projects event to every provider that records it', () => {
+    const a: TelemetryProvider = { trackProjectsEvent: vi.fn() }
+    const b: TelemetryProvider = {}
+    const registry = new TelemetryRegistry()
+    registry.registerProvider(a)
+    registry.registerProvider(b)
+
+    const event = {
+      name: 'projects:switcher_opened',
+      properties: { project_count_bucket: '2-5' }
+    } as const
+    registry.trackProjectsEvent(event)
+
+    expect(a.trackProjectsEvent).toHaveBeenCalledExactlyOnceWith(event)
+  })
+
   it('dispatches unified auth retry outcomes to supporting providers', () => {
     const trackUnifiedAuthRetry = vi.fn()
     const registry = new TelemetryRegistry()
@@ -467,7 +483,8 @@ describe('TelemetryRegistry', () => {
       node_count: 1
     } satisfies AgentNodeTaggedMetadata
     const skillSelectedMetadata = {
-      source: 'slash_picker'
+      source: 'slash_picker',
+      skill_kind: 'built_in'
     } satisfies AgentSkillSelectedMetadata
     const skillSavedMetadata = {
       mode: 'add',
