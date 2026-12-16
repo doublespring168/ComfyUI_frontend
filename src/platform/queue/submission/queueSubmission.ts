@@ -2,6 +2,7 @@ import { PromptExecutionError } from '@comfyorg/api-client/ComfyApi'
 import type { PromptError } from '@comfyorg/api-client/types'
 import type { NodeExecutionId } from '@comfyorg/graph-model/nodeIdentification'
 import type { ComfyApiWorkflow } from '@comfyorg/graph-model/workflowSchema'
+import { LGraphEventMode } from '@comfyorg/graph-model/globalEnums'
 import { getWorkflowMode } from '@comfyorg/graph-model/appMode'
 import { useTelemetry } from '@comfyorg/telemetry'
 import { reportError } from '@comfyorg/telemetry/reportError'
@@ -34,6 +35,17 @@ import { useAccountPreconditionDialog } from '@/platform/billing/subscription/co
 import { useFreeTierQuota } from '@/platform/billing/subscription/composables/useFreeTierQuota'
 import { isCloud } from '@/platform/distribution/types'
 import { useSettingStore } from '@/platform/settings/settingStore'
+import {
+  forwardDesktopRunImageOutput,
+  getDesktopRunImageOutputBridge,
+  isDesktopRunImageOutputHost
+} from '@/platform/telemetry/desktopRunImageOutput'
+import {
+  canObserveVisibleRunImage,
+  runImageOutput
+} from '@/platform/telemetry/runImageOutput'
+import { workspaceRunEntry } from '@/platform/telemetry/workspaceRunEntry'
+import type { RunImageOutputAttempt } from '@/platform/telemetry/runImageOutput'
 import { getExecutionContext } from '@/platform/telemetry/utils/getExecutionContext'
 import { toWorkflowExecutionContext } from '@/platform/telemetry/utils/workflowExecutionContext'
 import { isEmbeddedChatNode } from '@/platform/workflow/execution/embeddedChatNode'
@@ -50,11 +62,13 @@ import {
   servedRunRefusal,
   withRefusalReason
 } from '@/platform/workflowErrors/errorCatalog/accountPreconditionRouting'
+import { currentProjectId } from '@/platform/remote/ingest/selectedProject'
 import { rescanAndSurfaceMissingNodes } from '@/platform/workflowErrors/nodeReplacement/missingNodeScan'
 import {
   handledReleaseChange,
   loadedReleaseId
 } from '@/platform/workspace/loadedRelease'
+import { handledDeploymentNotPermitted } from '@/platform/workspace/deploymentNotPermittedRun'
 import { handledNotRunningDeployment } from '@/platform/workspace/notRunningDeploymentRun'
 import { heldForCustomBuild } from '@/platform/workspace/runNeedsCustomBuild'
 import { useTeamWorkspaceStore } from '@/platform/workspace/stores/teamWorkspaceStore'
@@ -248,6 +262,48 @@ function refusedAfterChatPruning(
   )
 }
 
+function isActiveSaveImage(node: LGraphNode): boolean {
+  return node.comfyClass === 'SaveImage' && node.mode === LGraphEventMode.ALWAYS
+}
+
+function startRunImageOutput(
+  batchCount: number,
+  options: QueuePromptOptions,
+  graph: LGraph,
+  workflow: ComfyWorkflow | undefined
+): RunImageOutputAttempt | undefined {
+  const telemetry = useTelemetry()
+  const desktopHost = isDesktopRunImageOutputHost()
+  const localDesktop = desktopHost && !isCloud
+  const emit = localDesktop
+    ? forwardDesktopRunImageOutput
+    : telemetry?.trackRunImageOutput.bind(telemetry)
+  if (
+    !emit ||
+    !canObserveVisibleRunImage() ||
+    (desktopHost && !getDesktopRunImageOutputBridge()) ||
+    batchCount !== 1 ||
+    options.intent?.trigger_source !== 'button' ||
+    options.queueNodeIds?.length ||
+    options.submission ||
+    getWorkflowMode(workflow) !== 'graph' ||
+    !useSettingStore().get('Comfy.VueNodes.Enabled') ||
+    !graph._nodes.some(isActiveSaveImage)
+  )
+    return
+
+  const workspaceAttribution = localDesktop
+    ? undefined
+    : workspaceRunEntry.forRun(workflow?.instanceId, graph)
+  return runImageOutput.start(
+    isCloud ? 'cloud' : 'local',
+    workspaceAttribution
+      ? (metadata) => emit({ ...metadata, ...workspaceAttribution })
+      : emit,
+    options.runImageClickedAt
+  )
+}
+
 export class QueueSubmission {
   private queueItems: (QueueingScope & {
     number: number
@@ -256,6 +312,7 @@ export class QueueSubmission {
     queueNodeIds?: NodeExecutionId[]
     workflowQueueIntent?: WorkflowQueueIntent
     submission?: QueuePromptOptions['submission']
+    imageRun?: RunImageOutputAttempt
   })[] = []
   private nextQueueRequestId = 1
   private processingQueue = false
@@ -271,14 +328,23 @@ export class QueueSubmission {
       ? { queueNodeIds: optionsOrQueueNodeIds }
       : optionsOrQueueNodeIds
     const { queueNodeIds, intent } = options
-    if (refusedBeforeQueueing(batchCount, options)) return false
     const queueingWorkflow = useWorkspaceStore().workflow.activeWorkflow as
       | ComfyWorkflow
       | undefined
-    if (
-      heldBeforeQueueing(options, queueingWorkflow?.graph ?? this.app.rootGraph)
+    const queueingGraph = queueingWorkflow?.graph ?? this.app.rootGraph
+    const imageRun = startRunImageOutput(
+      batchCount,
+      options,
+      queueingGraph,
+      queueingWorkflow
     )
+    if (
+      refusedBeforeQueueing(batchCount, options) ||
+      heldBeforeQueueing(options, queueingGraph)
+    ) {
+      imageRun?.rejectSubmission()
       return false
+    }
     const requestId = this.nextQueueRequestId++
     this.queueItems.push({
       number,
@@ -289,10 +355,9 @@ export class QueueSubmission {
       submission: options.submission,
       queueingWorkflowKey:
         queueingWorkflow?.instanceId ?? queueingWorkflow?.path,
-      queueingGraph: queueingWorkflow?.graph ?? this.app.rootGraph,
-      queueingGraphGeneration: getGraphLoadGeneration(
-        queueingWorkflow?.graph ?? this.app.rootGraph
-      )
+      queueingGraph,
+      queueingGraphGeneration: getGraphLoadGeneration(queueingGraph),
+      imageRun
     })
     api.dispatchCustomEvent('promptQueueing', {
       requestId,
@@ -311,6 +376,7 @@ export class QueueSubmission {
     let queueResultOverride: boolean | null = null
 
     let activeSubmission: QueuePromptOptions['submission']
+    let activeImageRun: RunImageOutputAttempt | undefined
     try {
       const teamWorkspaceStore = useTeamWorkspaceStore()
       try {
@@ -320,8 +386,10 @@ export class QueueSubmission {
           title: t('errorDialog.promptExecutionError'),
           reportType: 'promptExecutionError'
         })
-        for (const item of this.queueItems.splice(0))
+        for (const item of this.queueItems.splice(0)) {
           item.submission?.settle('rejected')
+          item.imageRun?.rejectSubmission()
+        }
         this.processingQueue = false
         return false
       }
@@ -363,8 +431,10 @@ export class QueueSubmission {
             reportType: 'promptExecutionError'
           }
         )
-        for (const item of this.queueItems.splice(0))
+        for (const item of this.queueItems.splice(0)) {
           item.submission?.settle('rejected')
+          item.imageRun?.rejectSubmission()
+        }
         this.processingQueue = false
         return false
       }
@@ -377,9 +447,11 @@ export class QueueSubmission {
           requestId,
           workflowQueueIntent,
           submission,
+          imageRun,
           ...queueingScope
         } = this.queueItems.pop()!
         activeSubmission = submission
+        activeImageRun = imageRun
         const { queueingGraph, queueingGraphGeneration } = queueingScope
         let queuedCount = 0
         let acceptedCount = 0
@@ -508,11 +580,18 @@ export class QueueSubmission {
           }
           if (submission && !api.clientId) break
           const runSentAt = Date.now()
+          const runProjectId = currentProjectId()
           try {
             api.authToken = comfyOrgAuthToken
             api.apiKey = comfyOrgApiKey ?? undefined
             api.loadedReleaseId = loadedReleaseId()
             executionErrorStore.recordNodeErrors(null, queuedRunErrorKey)
+            imageRun?.beginSubmission(
+              queueingGraph._nodes
+                .filter(isActiveSaveImage)
+                .map((node) => String(node.id))
+                .filter((id) => output[id]?.class_type === 'SaveImage')
+            )
             const res = await api.queuePrompt(
               number,
               { ...p, output },
@@ -527,6 +606,7 @@ export class QueueSubmission {
             delete api.apiKey
             delete api.loadedReleaseId
             submissionAccepted = Boolean(res.prompt_id)
+            imageRun?.accept(res.prompt_id, res.node_errors)
             activeSubmission?.settle(
               res.prompt_id === submission?.promptId ? 'accepted' : 'unknown'
             )
@@ -574,6 +654,7 @@ export class QueueSubmission {
               this.app.canvas.draw(true, true)
             }
           } catch (error: unknown) {
+            imageRun?.rejectSubmission()
             const outageRetryAfterSeconds = servedBudgetCheckOutage(error)
             const outcome =
               outageRetryAfterSeconds !== undefined ||
@@ -600,7 +681,8 @@ export class QueueSubmission {
             }
             if (
               handledReleaseChange(error) ||
-              handledNotRunningDeployment(error, runSentAt)
+              handledNotRunningDeployment(error, runSentAt) ||
+              handledDeploymentNotPermitted(error, runProjectId)
             ) {
               queueResultOverride = false
               break
@@ -767,7 +849,9 @@ export class QueueSubmission {
         }
 
         activeSubmission?.settle('rejected')
+        imageRun?.rejectSubmission()
         activeSubmission = undefined
+        activeImageRun = undefined
         if (stoppedOnWorkflowChange) {
           useToast().warning(
             t('toastMessages.batchStoppedOnWorkflowChange', {
@@ -794,6 +878,7 @@ export class QueueSubmission {
       }
     } finally {
       activeSubmission?.settle('rejected')
+      activeImageRun?.rejectSubmission()
       this.queueItems = this.queueItems.filter((item) => {
         if (!item.submission) return true
         item.submission.settle('rejected')
