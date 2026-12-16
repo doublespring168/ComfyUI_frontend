@@ -431,7 +431,7 @@ function connectFrom(
       ) ?? undefined)
 }
 
-/** Connects a hidden link labelled `label` from an output to an input and names the output with it; one call is not an undo step. */
+/** Connects a hidden link labeled `label` from an output to an input and names the output with it; one call is not an undo step. */
 export function connectGetter(
   graph: LGraph,
   output: SourceRef,
