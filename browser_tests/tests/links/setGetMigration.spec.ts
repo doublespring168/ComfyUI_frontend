@@ -212,7 +212,28 @@ for (const { renderer, tag } of [
   )
 }
 
-for (const { scenario, workflow, inputs } of [
+for (const {
+  scenario,
+  workflow,
+  inputs,
+  unconnected,
+  checkIndependentLink,
+  retainedSetter
+} of [
+  {
+    scenario: 'a muted Get in a Set/Get chain',
+    workflow: 'set_get_muted_chain',
+    inputs: { '9': { inputs: { clip: ['1', 1] } } },
+    unconnected: '6',
+    checkIndependentLink: true
+  },
+  {
+    scenario: 'duplicate ancestor setters',
+    workflow: 'set_get_ambiguous_ancestor',
+    inputs: { '10:24:32': { inputs: { text: ['1', 0] } } },
+    unconnected: '10:24:32',
+    retainedSetter: 'Root CLIP setter'
+  },
   {
     scenario: 'nested input slot shift',
     workflow: 'set_get_nested_shift',
@@ -231,13 +252,21 @@ for (const { scenario, workflow, inputs } of [
 ]) {
   test(
     `preserves prompt sources through Repair with ${scenario}`,
-    { tag: ['@canvas', '@subgraph', '@vue-nodes'] },
-    async ({ comfyPage, runAndCapturePrompt }) => {
+    {
+      tag:
+        workflow === 'set_get_muted_chain'
+          ? ['@canvas', '@vue-nodes']
+          : ['@canvas', '@subgraph', '@vue-nodes']
+    },
+    async ({ comfyPage, runAndCapturePrompt, namedOutputs }) => {
       const { canvasOps, contextMenu } = comfyPage
       await comfyPage.workflow.loadWorkflow(`links/${workflow}`)
 
       await test.step('Run and check the original prompt sources', async () => {
-        expect(await runAndCapturePrompt()).toMatchObject(inputs)
+        const prompt = await runAndCapturePrompt()
+        expect(prompt).toMatchObject(inputs)
+        if (unconnected)
+          expect(prompt[unconnected].inputs).not.toHaveProperty('clip')
       })
 
       await test.step('Choose Convert Set/Get Nodes to Named Links in canvas Repair', async () => {
@@ -253,7 +282,23 @@ for (const { scenario, workflow, inputs } of [
       })
 
       await test.step('Run again with the same prompt sources', async () => {
-        expect(await runAndCapturePrompt()).toMatchObject(inputs)
+        const prompt = await runAndCapturePrompt()
+        expect(prompt).toMatchObject(inputs)
+        if (unconnected)
+          expect(prompt[unconnected].inputs).not.toHaveProperty('clip')
+        if (retainedSetter)
+          await expect(
+            comfyPage.vueNodes.getNodeByTitle(retainedSetter)
+          ).toBeVisible()
+        if (checkIndependentLink) {
+          await expect
+            .poll(() => namedOutputs.getLinkInto(toNodeId(9), 'clip'))
+            .toEqual({
+              originId: String(loader),
+              originSlot: clipSlot,
+              presentation: { hidden: true, label: 'independent' }
+            })
+        }
       })
     }
   )
