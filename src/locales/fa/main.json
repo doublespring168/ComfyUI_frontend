@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "این مورد باز نشد",
+    "assetsVisibilityNotice": "همهٔ افرادی که به این پروژه دسترسی دارند، می‌توانند رسانه‌های بارگذاری‌شده یا تولیدشده در اینجا را ببینند.",
     "copy": {
       "copied": "در {project} کپی شد",
       "copiedDescription": "{name} اکنون در {project} است. نسخهٔ اصلی بدون تغییر است.",
@@ -5287,6 +5288,7 @@
       "title": "کپی به پروژه"
     },
     "create": {
+      "buildNotAdded": "پروژه ایجاد شد، اما بیلد سفارشی افزوده نشد.",
       "created": "پروژه ایجاد شد",
       "submit": "ایجاد پروژه",
       "switchFailed": "پروژهٔ شما آماده است، اما نتوانستیم به آن جابه‌جا شویم. آن را از منوی پروژه در بالا انتخاب کنید.",
@@ -5313,13 +5315,20 @@
       "unknown": "مشکلی پیش آمد. دوباره تلاش کنید."
     },
     "form": {
+      "customBuild": "بیلد سفارشی",
+      "customBuildAdd": "افزودن یک بیلد سفارشی",
+      "customBuildCloudHint": "اختیاری. اجراها می‌توانند از Comfy Cloud یا بیلد این پروژه استفاده کنند.",
+      "customBuildOwnHint": "اجراها در این پروژه فقط از بیلدهای خود آن استفاده می‌کنند. اکنون یکی اضافه کنید یا بعداً از بخش استقرار این کار را انجام دهید.",
+      "customBuildPending": "پس از ایجاد پروژه، یک بیلد سفارشی افزوده خواهد شد.",
+      "customBuildRemove": "حذف",
+      "customBuildRemoveLabel": "حذف بیلد سفارشی",
       "description": "توضیحات",
       "descriptionPlaceholder": "این پروژه برای چیست؟",
       "members": "اعضا",
       "name": "نام",
       "namePlaceholder": "بدون عنوان",
       "runOn": "اجرا در",
-      "runOnOwn": "فقط دستگاه‌های خودتان",
+      "runOnOwn": "فقط بیلدهای افزوده‌شده به این پروژه",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "بدون عنوان {number}",
       "workspace": "workspace"
@@ -5343,7 +5352,7 @@
       "invite": "دعوت",
       "noMatches": "عضو منطبقی یافت نشد",
       "owner": "مالک",
-      "ownersSeeOutputs": "مالکان workspace می‌توانند خروجی‌های اعضا را ببینند.",
+      "ownersSeeOutputs": "مالکان فضای کاری می‌توانند دارایی‌های پروژه را ببینند.",
       "remove": "حذف {name}",
       "roleFor": "نقش {name}",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "فایل‌های زیر تغییر کرده‌اند. آیا مایل به ذخیره آن‌ها قبل از بستن هستید؟",
       "dirtyCloseAnyway": "بستن به هر حال",
       "dirtyCloseHint": "برای بستن بدون پیام، Shift را نگه دارید",
+      "dirtyCloseReadOnly": "شما مجوز ذخیرهٔ تغییرات در فایل‌های زیر را ندارید. بستن، تغییرات ذخیره‌نشدهٔ شما را کنار می‌گذارد.",
+      "dirtyCloseReadOnlyTitle": "بدون ذخیره‌سازی بسته شود؟",
       "dirtyCloseTitle": "ذخیره تغییرات؟",
       "renamedButBookmarksNotUpdated": "نام workflow تغییر کرد، اما نشانک‌های شما به‌روزرسانی نشدند",
       "status": {

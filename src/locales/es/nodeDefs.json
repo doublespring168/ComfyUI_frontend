@@ -2412,6 +2412,115 @@
       }
     }
   },
+  "ByteDanceSeed3DImageToMesh": {
+    "description": "Convierte fotos de un objeto en una malla 3D sin texturas con ByteDance Seed3D 3.0, para impresión 3D o como modelo base. Se requiere la vista frontal; una vista trasera corrige el lado que la vista frontal no puede mostrar.",
+    "display_name": "ByteDance Seed3D 3.0: Imagen(es) a malla",
+    "inputs": {
+      "control_after_generate": {
+        "name": "control después de generar"
+      },
+      "file_format": {
+        "name": "formato_de_archivo"
+      },
+      "geometry_quality": {
+        "name": "calidad_de_geometría",
+        "tooltip": "El relieve fino de la superficie comienza en el nivel alto. Los modelos de calidad baja y media miden unas 2 unidades de ancho; los de calidad alta y superior, aproximadamente 1."
+      },
+      "geometry_quality_face_count": {
+        "name": "cantidad_de_caras"
+      },
+      "image_back": {
+        "name": "imagen_trasera"
+      },
+      "image_bottom": {
+        "name": "imagen_inferior"
+      },
+      "image_front": {
+        "name": "imagen_frontal"
+      },
+      "image_left": {
+        "name": "imagen_izquierda"
+      },
+      "image_right": {
+        "name": "imagen_derecha"
+      },
+      "image_top": {
+        "name": "imagen_superior"
+      },
+      "seed": {
+        "name": "semilla",
+        "tooltip": "La semilla controla si el nodo debe volver a ejecutarse; los resultados no son deterministas independientemente de la semilla."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "modelo_3d",
+        "tooltip": null
+      }
+    }
+  },
+  "ByteDanceSeed3DImageToModel": {
+    "description": "Convierte fotos de un objeto en un modelo 3D con texturas con ByteDance Seed3D 3.0. Se requiere la vista frontal; una vista trasera corrige el lado que la vista frontal no puede mostrar.",
+    "display_name": "ByteDance Seed3D 3.0: Imagen(es) a modelo",
+    "inputs": {
+      "control_after_generate": {
+        "name": "control después de generar"
+      },
+      "file_format": {
+        "name": "formato_de_archivo"
+      },
+      "geometry_quality": {
+        "name": "calidad_de_geometría",
+        "tooltip": "El relieve fino de la superficie comienza en el nivel alto. Los modelos de calidad baja y media miden unas 2 unidades de ancho; los de calidad alta y superior, aproximadamente 1."
+      },
+      "geometry_quality_face_count": {
+        "name": "cantidad_de_caras"
+      },
+      "image_back": {
+        "name": "imagen_trasera"
+      },
+      "image_bottom": {
+        "name": "imagen_inferior"
+      },
+      "image_front": {
+        "name": "imagen_frontal"
+      },
+      "image_left": {
+        "name": "imagen_izquierda"
+      },
+      "image_right": {
+        "name": "imagen_derecha"
+      },
+      "image_top": {
+        "name": "imagen_superior"
+      },
+      "seed": {
+        "name": "semilla",
+        "tooltip": "La semilla controla si el nodo debe volver a ejecutarse; los resultados no son deterministas independientemente de la semilla."
+      },
+      "texture_resolution": {
+        "name": "resolución_de_textura"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "modelo_3d",
+        "tooltip": null
+      },
+      "1": {
+        "name": "color_base",
+        "tooltip": null
+      },
+      "2": {
+        "name": "metálico",
+        "tooltip": null
+      },
+      "3": {
+        "name": "rugosidad",
+        "tooltip": null
+      }
+    }
+  },
   "ByteDanceSeedAudio": {
     "description": "Genera voz, música, efectos de sonido y diálogos con varios hablantes a partir de un solo prompt con ByteDance Seed Audio 1.0. Describe en el prompt las voces, la emoción, el ambiente, la música de fondo y los efectos de sonido, e incluye las líneas que se deben pronunciar. Opcionalmente, elige una voz predefinida integrada, clona voces a partir de hasta 3 clips de referencia (etiquetados como {'@'}Audio1-3 en el prompt) o deriva una voz de la imagen de un personaje. Hasta 2 minutos de audio por ejecución. El modelo multilingüe admite 20 idiomas y control de temporización basado en marcas de tiempo.",
     "display_name": "ByteDance Seed Audio 1.0",
@@ -4332,6 +4441,15 @@
       },
       "conditioning_to": {
         "name": "acondicionamiento_destino"
+      }
+    }
+  },
+  "ConditioningEmpty": {
+    "description": "Condicionamiento sin prompt, para modelos que no usan uno. No necesita codificador de texto.",
+    "display_name": "Condicionamiento vacío",
+    "outputs": {
+      "0": {
+        "tooltip": null
       }
     }
   },
@@ -8291,7 +8409,7 @@
       },
       "threshold": {
         "name": "umbral",
-        "tooltip": "`result` es verdadero cuando la puntuación es al menos este valor. Las imágenes limpias y nítidas obtienen alrededor de 7 a 8; las muy dañadas, alrededor de 3 a 5."
+        "tooltip": "`result` es verdadero cuando la puntuación es al menos este valor. Las imágenes limpias y nítidas obtienen una puntuación de aproximadamente 7 a 8,5; las muy dañadas, de aproximadamente 2 a 5."
       },
       "video": {
         "name": "vídeo",
@@ -8334,7 +8452,7 @@
       },
       "threshold": {
         "name": "umbral",
-        "tooltip": "La respuesta es sí cuando la probabilidad de sí es al menos este valor. Las respuestas claramente afirmativas obtienen una puntuación de aproximadamente 0.85 a 0.92, por lo que 0.9 o más rechaza muchas de ellas."
+        "tooltip": "La respuesta es sí cuando la probabilidad de sí es al menos este valor. Las respuestas claramente afirmativas obtienen una puntuación de aproximadamente 0,97 a 0,99 con gemini-decision-2 y de aproximadamente 0,85 a 0,92 con gemini-decision-1."
       },
       "video": {
         "name": "vídeo",
@@ -12637,6 +12755,25 @@
       }
     }
   },
+  "KandinskyImageSRScheduler": {
+    "description": "Sigmas para Kandinsky ImageSR, que realiza el muestreo en un único paso euler. La creatividad establece el sigma inicial. Escala la imagen con bicúbica según la escala, divídela en mosaicos de 1024x1024 o mayores con una superposición del 25{'%'}, codifícalos con el FLUX.1 VAE y fusiona los mosaicos descodificados con la misma superposición. Los mosaicos más grandes obtienen una puntuación ligeramente mayor y usan más VRAM.",
+    "display_name": "Planificador de Kandinsky ImageSR",
+    "inputs": {
+      "creativity": {
+        "name": "creativity",
+        "tooltip": "Un valor más alto genera más detalles nuevos. Los valores fraccionarios interpolan entre los niveles de referencia."
+      },
+      "scale": {
+        "name": "scale",
+        "tooltip": "El factor por el que se escaló la imagen; 4 para cualquier valor mayor. Los valores entre 1, 2 y 4 interpolan entre los niveles de referencia."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": null
+      }
+    }
+  },
   "KarrasScheduler": {
     "display_name": "Programador Karras",
     "inputs": {
@@ -15834,11 +15971,15 @@
     }
   },
   "LtxApiVideoAlphaGen": {
-    "description": "Extrae un mate alfa en escala de grises (el blanco es el primer plano) que coincide con el video de entrada fotograma a fotograma. Usa Get Video Components e Image To Mask para convertirlo en una mask. El audio no se conserva.",
+    "description": "Extrae una mate alfa en escala de grises (el blanco es el primer plano) que coincide con el vídeo de entrada fotograma a fotograma. Las máscaras opcionales eligen a qué sujeto aplicar la mate. Usa Get Video Components e Image To Mask para convertir la mate en una máscara. El audio no se conserva.",
     "display_name": "LTX Video AlphaGen",
     "inputs": {
       "control_after_generate": {
         "name": "control después de generar"
+      },
+      "mask_count": {
+        "name": "mask_count",
+        "tooltip": "Cuántas máscaras de sujeto enviar. Con 0, LTX extrae la mate del sujeto principal. Empieza con una máscara en el fotograma 0; más máscaras distribuidas por el clip mantienen el seguimiento de un sujeto rápido."
       },
       "seed": {
         "name": "semilla",
@@ -15846,7 +15987,7 @@
       },
       "video": {
         "name": "video",
-        "tooltip": "Hasta 10 segundos, como máximo 3840x2160 en cualquiera de las orientaciones."
+        "tooltip": "Como máximo 3840x2160 en cualquier orientación, con el lado corto de al menos 480. Hasta 3072 fotogramas a 1080p, 2800 fotogramas a 1440p y 720 fotogramas a 4K."
       }
     },
     "outputs": {
@@ -15874,6 +16015,40 @@
       "video": {
         "name": "vídeo",
         "tooltip": "La composición preliminar: el elemento ya colocado sobre el metraje. De 20 a 60 fps, hasta 20 segundos, como mínimo 448x256 y como máximo 3840x2176 en cualquier orientación. Hasta 761 fotogramas a 1080p, 417 fotogramas a 1440p y 185 fotogramas a 4K."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": null
+      }
+    }
+  },
+  "LtxApiVideoLayoutToRender": {
+    "description": "Renderiza un diseño 3D, como un renderizado de arcilla o un playblast de viewport, con el aspecto de una imagen de referencia. El diseño establece la cámara, el movimiento y la temporización; la imagen de aspecto se convierte en el primer fotograma. Conserva el tamaño, la velocidad de fotogramas, el número de fotogramas y el audio.",
+    "display_name": "Diseño de vídeo LTX para renderizar",
+    "inputs": {
+      "control_after_generate": {
+        "name": "control después de generar"
+      },
+      "keyframes": {
+        "name": "keyframes",
+        "tooltip": "Cuántos fotogramas más del diseño renderizado fijar al clip."
+      },
+      "look": {
+        "name": "look",
+        "tooltip": "El primer fotograma del diseño renderizado con el aspecto final, por ejemplo, con un modelo de edición de imágenes. Se recorta desde el centro para ajustarse al vídeo. Un aspecto que muestre otra escena sustituye el contenido del diseño."
+      },
+      "prompt": {
+        "name": "prompt",
+        "tooltip": "Describe el renderizado. La imagen de aspecto guía el resultado, así que el valor predeterminado funciona cuando coincide con el diseño. Los objetos nombrados aquí pueden aparecer aunque el diseño no tenga ninguno."
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "Semilla para determinar si el nodo debe ejecutarse de nuevo; los resultados reales no son deterministas independientemente de la semilla."
+      },
+      "video": {
+        "name": "video",
+        "tooltip": "El diseño. De 20 a 60 fps, hasta 385 fotogramas, lado largo de como máximo 1920 y lado corto de al menos 512."
       }
     },
     "outputs": {
@@ -29741,7 +29916,7 @@
       },
       "generate_type": {
         "name": "tipo_de_generación",
-        "tooltip": "Geometry devuelve una malla sin textura solo como GLB."
+        "tooltip": "Geometry devuelve una malla sin texturas solo como GLB, que la salida OBJ también incluye."
       },
       "generate_type_bake_lighting": {
         "name": "hornear_iluminación"
@@ -29809,7 +29984,7 @@
       },
       "generate_type": {
         "name": "generate_type",
-        "tooltip": "Geometría devuelve una malla sin textura solo como GLB."
+        "tooltip": "Geometry devuelve una malla sin texturas solo como GLB, que la salida OBJ también incluye."
       },
       "generate_type_bake_lighting": {
         "name": "bake_lighting"
@@ -31617,7 +31792,7 @@
       },
       "quad": {
         "name": "cuadrilátero",
-        "tooltip": "Salida de malla quad. Tripo entrega las mallas quad como FBX, por lo que el resultado llega a la salida FBX y la salida GLB queda vacía."
+        "tooltip": "Salida de malla quad. Tripo entrega las mallas quad como FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31657,11 +31832,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vacío cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Solo se completa cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -31698,7 +31873,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Salida de malla quad. Tripo entrega las mallas quad como FBX, por lo que el resultado llega a la salida FBX y la salida GLB queda vacía."
+        "tooltip": "Salida de malla quad. Tripo entrega las mallas quad como FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31730,11 +31905,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vacío cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Solo se rellena cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -31854,7 +32029,7 @@
       },
       "quad": {
         "name": "cuadrilátero",
-        "tooltip": "Salida de malla quad. Tripo entrega las mallas quad como FBX, por lo que el resultado llega a la salida FBX y la salida GLB queda vacía."
+        "tooltip": "Salida de malla quad. Tripo entrega las mallas quad como FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31890,11 +32065,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vacío cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Solo se rellena cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32116,11 +32291,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vacío cuando quad está habilitado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Solo se completa cuando quad está habilitado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32176,11 +32351,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vacío cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Solo se completa cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32239,11 +32414,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vacío cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Solo se completa cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; GLB en caso contrario. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32281,11 +32456,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Se rellena cuando out_format es glb."
+        "tooltip": "El modelo en out_format. GLB y FBX contienen el mismo archivo."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Se rellena cuando out_format es fbx."
+        "tooltip": "El modelo en out_format. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32310,7 +32485,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Salida de malla quad. Tripo entrega las mallas quad como FBX, por lo que el resultado llega a la salida FBX y la salida GLB permanece vacía."
+        "tooltip": "Salida de malla de cuadriláteros. Tripo entrega las mallas de cuadriláteros como FBX."
       }
     },
     "outputs": {
@@ -32324,11 +32499,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vacío cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Solo se rellena cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32385,11 +32560,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Se completa cuando out_format es glb."
+        "tooltip": "El modelo en out_format. GLB y FBX contienen el mismo archivo."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Se completa cuando out_format es fbx."
+        "tooltip": "El modelo en out_format. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32481,11 +32656,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vacío cuando el modelo de origen es FBX."
+        "tooltip": "El modelo en el formato del modelo de origen: FBX para una fuente FBX, como una malla de cuadriláteros; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Solo se completa cuando el modelo de origen es FBX, p. ej., una malla de cuadriláteros."
+        "tooltip": "El modelo en el formato del modelo de origen: FBX para una fuente FBX, como una malla de cuadriláteros; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       },
       "3": {
         "name": "Atlas UV",
@@ -32624,7 +32799,7 @@
       },
       "quad": {
         "name": "cuadrilátero",
-        "tooltip": "Salida de malla de cuadriláteros. Tripo entrega las mallas de cuadriláteros como FBX, por lo que el resultado llega a la salida FBX y la salida GLB permanece vacía."
+        "tooltip": "Salida de malla de cuadriláteros. Tripo entrega las mallas de cuadriláteros como FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -32661,11 +32836,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vacío cuando se habilitan los cuadriláteros."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Solo se completa cuando se habilitan los cuadriláteros."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32705,7 +32880,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Salida de malla quad. Tripo entrega las mallas quad como FBX, por lo que el resultado llega a la salida FBX y la salida GLB permanece vacía."
+        "tooltip": "Salida de malla de cuadriláteros. Tripo entrega las mallas de cuadriláteros como FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -32734,11 +32909,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vacío cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Solo se completa cuando quad está activado."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX cuando quad está habilitado; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32797,11 +32972,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vacío cuando la fuente es una malla de cuadriláteros o una importación FBX."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX para mallas de cuadriláteros e importaciones de FBX; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Tripo devuelve FBX para mallas de cuadriláteros e importaciones FBX; vacío en caso contrario."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX para mallas de cuadriláteros e importaciones de FBX; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       }
     }
   },
@@ -32852,11 +33027,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vacío cuando la fuente es una malla de cuadriláteros o una importación FBX."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX para mallas de cuadriláteros e importaciones de FBX; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Tripo devuelve FBX para mallas de cuadriláteros e importaciones FBX; vacío en caso contrario."
+        "tooltip": "El modelo tal como lo devolvió Tripo: FBX para mallas de cuadriláteros e importaciones de FBX; de lo contrario, GLB. GLB y FBX contienen el mismo archivo."
       }
     }
   },

@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "تعذر فتح هذا العنصر",
+    "assetsVisibilityNotice": "يمكن لجميع من لديهم حق الوصول إلى هذا المشروع رؤية الوسائط التي تم تحميلها أو إنشاؤها هنا.",
     "copy": {
       "copied": "تم النسخ إلى {project}",
       "copiedDescription": "{name} موجود الآن في {project}. لم يتغير الأصل.",
@@ -5287,6 +5288,7 @@
       "title": "نسخ إلى مشروع"
     },
     "create": {
+      "buildNotAdded": "تم إنشاء المشروع، ولكن تعذرت إضافة الإصدار المخصص.",
       "created": "تم إنشاء المشروع",
       "submit": "إنشاء مشروع",
       "switchFailed": "مشروعك جاهز، لكن تعذر علينا التبديل إليه. اختره من قائمة المشاريع في الأعلى.",
@@ -5313,13 +5315,20 @@
       "unknown": "حدث خطأ ما. حاول مرة أخرى."
     },
     "form": {
+      "customBuild": "إصدار مخصص",
+      "customBuildAdd": "إضافة إصدار مخصص",
+      "customBuildCloudHint": "اختياري. يمكن لعمليات التشغيل استخدام Comfy Cloud أو إصدار هذا المشروع.",
+      "customBuildOwnHint": "تستخدم عمليات التشغيل في هذا المشروع إصداراته الخاصة فقط. أضف واحدًا الآن، أو لاحقًا من النشر.",
+      "customBuildPending": "سيتم إضافة إصدار مخصص بعد إنشاء المشروع.",
+      "customBuildRemove": "إزالة",
+      "customBuildRemoveLabel": "إزالة الإصدار المخصص",
       "description": "الوصف",
       "descriptionPlaceholder": "ما الغرض من هذا المشروع؟",
       "members": "الأعضاء",
       "name": "الاسم",
       "namePlaceholder": "بلا عنوان",
       "runOn": "التشغيل على",
-      "runOnOwn": "الأجهزة الخاصة فقط",
+      "runOnOwn": "فقط الإصدارات المضافة إلى هذا المشروع",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "بلا عنوان {number}",
       "workspace": "مساحة العمل"
@@ -5343,7 +5352,7 @@
       "invite": "دعوة",
       "noMatches": "لا توجد أعضاء مطابقة",
       "owner": "المالك",
-      "ownersSeeOutputs": "يمكن لمالكي مساحة العمل رؤية مخرجات الأعضاء.",
+      "ownersSeeOutputs": "يمكن لمالكي مساحة العمل رؤية أصول المشروع.",
       "remove": "إزالة {name}",
       "roleFor": "دور {name}",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "تم تعديل الملفات أدناه. هل تريد حفظها قبل الإغلاق؟",
       "dirtyCloseAnyway": "إغلاق على أي حال",
       "dirtyCloseHint": "اضغط Shift للإغلاق بدون تنبيه",
+      "dirtyCloseReadOnly": "ليس لديك إذن لحفظ التغييرات في الملفات أدناه. سيؤدي الإغلاق إلى تجاهل تغييراتك غير المحفوظة.",
+      "dirtyCloseReadOnlyTitle": "هل تريد الإغلاق دون حفظ؟",
       "dirtyCloseTitle": "حفظ التغييرات؟",
       "renamedButBookmarksNotUpdated": "تمت إعادة تسمية سير العمل، لكن تعذر تحديث إشاراتك المرجعية",
       "status": {

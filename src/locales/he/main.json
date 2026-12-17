@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "לא ניתן לפתוח פריט זה",
+    "assetsVisibilityNotice": "כל מי שיש לו גישה לפרויקט זה יכול לראות מדיה שהועלתה או נוצרה כאן.",
     "copy": {
       "copied": "הועתק אל {project}",
       "copiedDescription": "{name} נמצא כעת ב-{project}. המקור לא השתנה.",
@@ -5287,6 +5288,7 @@
       "title": "העתקה לפרויקט"
     },
     "create": {
+      "buildNotAdded": "הפרויקט נוצר, אך לא ניתן היה להוסיף את הבנייה המותאמת אישית.",
       "created": "הפרויקט נוצר",
       "submit": "יצירת פרויקט",
       "switchFailed": "הפרויקט שלכם מוכן, אך לא הצלחנו לעבור אליו. בחרו אותו מתפריט הפרויקטים שבראש המסך.",
@@ -5313,13 +5315,20 @@
       "unknown": "משהו השתבש. נסה שוב."
     },
     "form": {
+      "customBuild": "בנייה מותאמת אישית",
+      "customBuildAdd": "הוספת בנייה מותאמת אישית",
+      "customBuildCloudHint": "אופציונלי. הרצות יכולות להשתמש ב-Comfy Cloud או בבנייה המותאמת אישית של פרויקט זה.",
+      "customBuildOwnHint": "הרצות בפרויקט זה משתמשות רק בגרסאות הבנייה שלו. הוסיפו אחת כעת, או מאוחר יותר דרך Deploy.",
+      "customBuildPending": "בנייה מותאמת אישית תתווסף לאחר יצירת הפרויקט.",
+      "customBuildRemove": "הסרה",
+      "customBuildRemoveLabel": "הסרת בנייה מותאמת אישית",
       "description": "תיאור",
       "descriptionPlaceholder": "למה מיועד פרויקט זה?",
       "members": "חברים",
       "name": "שם",
       "namePlaceholder": "ללא כותרת",
       "runOn": "הפעלה ב־",
-      "runOnOwn": "מחשבים בבעלותך בלבד",
+      "runOnOwn": "רק גרסאות בנייה שנוספו לפרויקט זה",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "ללא כותרת {number}",
       "workspace": "סביבת עבודה"
@@ -5343,7 +5352,7 @@
       "invite": "הזמנה",
       "noMatches": "לא נמצאו חברים תואמים",
       "owner": "בעלים",
-      "ownersSeeOutputs": "בעלי סביבת העבודה יכולים לראות את הפלטים של חברי סביבת העבודה.",
+      "ownersSeeOutputs": "בעלי סביבת העבודה יכולים לראות את נכסי הפרויקט.",
       "remove": "הסרת {name}",
       "roleFor": "תפקיד עבור {name}",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "הקבצים שלמטה שונו. האם ברצונך לשמור אותם לפני הסגירה?",
       "dirtyCloseAnyway": "סגור בכל זאת",
       "dirtyCloseHint": "החזק Shift כדי לסגור ללא בקשת אישור",
+      "dirtyCloseReadOnly": "אין לך הרשאה לשמור שינויים בקבצים שלהלן. סגירה תבטל את השינויים שלא נשמרו.",
+      "dirtyCloseReadOnlyTitle": "לסגור ללא שמירה?",
       "dirtyCloseTitle": "לשמור את השינויים?",
       "renamedButBookmarksNotUpdated": "שם תהליך העבודה שונה, אך לא ניתן היה לעדכן את הסימניות שלך",
       "status": {

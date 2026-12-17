@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "No se pudo abrir este elemento",
+    "assetsVisibilityNotice": "Todas las personas con acceso a este proyecto pueden ver el contenido multimedia subido o generado aquí.",
     "copy": {
       "copied": "Copiado a {project}",
       "copiedDescription": "{name} ahora está en {project}. El original no se ha modificado.",
@@ -5287,6 +5288,7 @@
       "title": "Copiar al proyecto"
     },
     "create": {
+      "buildNotAdded": "Se creó el proyecto, pero no se pudo añadir la compilación personalizada.",
       "created": "Proyecto creado",
       "submit": "Crear proyecto",
       "switchFailed": "Tu proyecto está listo, pero no pudimos cambiar a él. Selecciónalo en el menú de proyectos de la parte superior.",
@@ -5313,13 +5315,20 @@
       "unknown": "Algo salió mal. Inténtalo de nuevo."
     },
     "form": {
+      "customBuild": "Compilación personalizada",
+      "customBuildAdd": "Añadir una compilación personalizada",
+      "customBuildCloudHint": "Opcional. Las ejecuciones pueden usar Comfy Cloud o la compilación de este proyecto.",
+      "customBuildOwnHint": "Las ejecuciones de este proyecto solo usan sus propias compilaciones. Añade una ahora o más tarde desde Implementar.",
+      "customBuildPending": "Se añadirá una compilación personalizada después de crear el proyecto.",
+      "customBuildRemove": "Eliminar",
+      "customBuildRemoveLabel": "Eliminar compilación personalizada",
       "description": "Descripción",
       "descriptionPlaceholder": "¿Para qué sirve este proyecto?",
       "members": "Miembros",
       "name": "Nombre",
       "namePlaceholder": "Sin título",
       "runOn": "Ejecutar en",
-      "runOnOwn": "Solo en equipos propios",
+      "runOnOwn": "Solo las compilaciones añadidas a este proyecto",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "Sin título {number}",
       "workspace": "Espacio de trabajo"
@@ -5343,7 +5352,7 @@
       "invite": "Invitar",
       "noMatches": "No hay miembros coincidentes",
       "owner": "Propietario",
-      "ownersSeeOutputs": "Los propietarios del espacio de trabajo pueden ver las salidas de los miembros.",
+      "ownersSeeOutputs": "Los propietarios del espacio de trabajo pueden ver los recursos del proyecto.",
       "remove": "Quitar a {name}",
       "roleFor": "Rol de {name}",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "Los archivos a continuación han sido modificados. ¿Te gustaría guardarlos antes de cerrar?",
       "dirtyCloseAnyway": "Cerrar de todos modos",
       "dirtyCloseHint": "Mantén presionada la tecla Shift para cerrar sin preguntar",
+      "dirtyCloseReadOnly": "No tienes permiso para guardar cambios en los archivos siguientes. Al cerrar, se descartarán los cambios no guardados.",
+      "dirtyCloseReadOnlyTitle": "¿Cerrar sin guardar?",
       "dirtyCloseTitle": "¿Guardar cambios?",
       "renamedButBookmarksNotUpdated": "El flujo de trabajo se renombró, pero no se pudieron actualizar tus marcadores",
       "status": {

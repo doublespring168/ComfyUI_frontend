@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "Impossible d’ouvrir cet élément",
+    "assetsVisibilityNotice": "Toutes les personnes ayant accès à ce projet peuvent voir les médias importés ou générés ici.",
     "copy": {
       "copied": "Copié dans {project}",
       "copiedDescription": "{name} se trouve maintenant dans {project}. L’original n’a pas été modifié.",
@@ -5287,6 +5288,7 @@
       "title": "Copier vers un projet"
     },
     "create": {
+      "buildNotAdded": "Le projet a été créé, mais la build personnalisée n’a pas pu être ajoutée.",
       "created": "Projet créé",
       "submit": "Créer un projet",
       "switchFailed": "Votre projet est prêt, mais nous n’avons pas pu y accéder. Sélectionnez-le dans le menu des projets en haut.",
@@ -5313,13 +5315,20 @@
       "unknown": "Un problème est survenu. Réessayez."
     },
     "form": {
+      "customBuild": "Build personnalisée",
+      "customBuildAdd": "Ajouter une build personnalisée",
+      "customBuildCloudHint": "Facultatif. Les exécutions peuvent utiliser Comfy Cloud ou la build de ce projet.",
+      "customBuildOwnHint": "Les exécutions dans ce projet utilisent uniquement les builds qui lui sont propres. Ajoutez-en une maintenant ou plus tard depuis Déployer.",
+      "customBuildPending": "Une build personnalisée sera ajoutée après la création du projet.",
+      "customBuildRemove": "Supprimer",
+      "customBuildRemoveLabel": "Supprimer la build personnalisée",
       "description": "Description",
       "descriptionPlaceholder": "À quoi sert ce projet ?",
       "members": "Membres",
       "name": "Nom",
       "namePlaceholder": "Sans titre",
       "runOn": "Exécuter sur",
-      "runOnOwn": "Uniquement sur vos propres machines",
+      "runOnOwn": "Uniquement les builds ajoutées à ce projet",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "Sans titre {number}",
       "workspace": "Espace de travail"
@@ -5343,7 +5352,7 @@
       "invite": "Inviter",
       "noMatches": "Aucun membre correspondant",
       "owner": "Propriétaire",
-      "ownersSeeOutputs": "Les propriétaires de l’espace de travail peuvent voir les résultats des membres.",
+      "ownersSeeOutputs": "Les propriétaires de l’espace de travail peuvent voir les ressources du projet.",
       "remove": "Retirer {name}",
       "roleFor": "Rôle de {name}",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "Les fichiers ci-dessous ont été modifiés. Souhaitez-vous les enregistrer avant de fermer ?",
       "dirtyCloseAnyway": "Fermer quand même",
       "dirtyCloseHint": "Maintenez Shift pour fermer sans invite",
+      "dirtyCloseReadOnly": "Vous n’avez pas l’autorisation d’enregistrer les modifications apportées aux fichiers ci-dessous. La fermeture annulera vos modifications non enregistrées.",
+      "dirtyCloseReadOnlyTitle": "Fermer sans enregistrer ?",
       "dirtyCloseTitle": "Enregistrer les modifications ?",
       "renamedButBookmarksNotUpdated": "Workflow renommé, mais vos favoris n’ont pas pu être mis à jour",
       "status": {

@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "無法開啟此項目",
+    "assetsVisibilityNotice": "所有可存取此專案的人都能查看在此上傳或產生的媒體。",
     "copy": {
       "copied": "已複製到 {project}",
       "copiedDescription": "{name} 現在位於 {project} 中。原始版本未變更。",
@@ -5287,6 +5288,7 @@
       "title": "複製到專案"
     },
     "create": {
+      "buildNotAdded": "專案已建立，但無法新增自訂建置。",
       "created": "已建立專案",
       "submit": "建立專案",
       "switchFailed": "您的專案已準備就緒，但我們無法切換至該專案。請從頂端的專案選單中選取它。",
@@ -5313,13 +5315,20 @@
       "unknown": "發生問題。請再試一次。"
     },
     "form": {
+      "customBuild": "自訂建置",
+      "customBuildAdd": "新增自訂建置",
+      "customBuildCloudHint": "選填。執行可使用 Comfy Cloud 或此專案的建置。",
+      "customBuildOwnHint": "此專案中的執行僅會使用其自身的建置。立即新增，或稍後從部署新增。",
+      "customBuildPending": "專案建立後將新增自訂建置。",
+      "customBuildRemove": "移除",
+      "customBuildRemoveLabel": "移除自訂建置",
       "description": "說明",
       "descriptionPlaceholder": "此專案的用途是什麼？",
       "members": "成員",
       "name": "名稱",
       "namePlaceholder": "未命名",
       "runOn": "執行於",
-      "runOnOwn": "僅限自有機器",
+      "runOnOwn": "僅限已新增至此專案的建置",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "未命名 {number}",
       "workspace": "工作區"
@@ -5343,7 +5352,7 @@
       "invite": "邀請",
       "noMatches": "沒有相符的成員",
       "owner": "擁有者",
-      "ownersSeeOutputs": "工作區擁有者可以查看成員的輸出結果。",
+      "ownersSeeOutputs": "工作區擁有者可以查看專案資產。",
       "remove": "移除 {name}",
       "roleFor": "{name} 的角色",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "下列檔案已被修改。您要在關閉前儲存它們嗎？",
       "dirtyCloseAnyway": "仍要關閉",
       "dirtyCloseHint": "按住 Shift 可直接關閉不提示",
+      "dirtyCloseReadOnly": "您沒有權限儲存對下列檔案所做的變更。關閉將會捨棄您未儲存的變更。",
+      "dirtyCloseReadOnlyTitle": "不儲存就關閉？",
       "dirtyCloseTitle": "儲存變更？",
       "renamedButBookmarksNotUpdated": "工作流程已重新命名，但無法更新您的書籤",
       "status": {

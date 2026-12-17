@@ -2412,6 +2412,115 @@
       }
     }
   },
+  "ByteDanceSeed3DImageToMesh": {
+    "display_name": "ByteDance Seed3D 3.0: Image(s) to Mesh",
+    "description": "Turn photos of one object into an untextured 3D mesh with ByteDance Seed3D 3.0, for 3D printing or as a base model. The front view is required; a back view fixes the side the front can't show.",
+    "inputs": {
+      "image_front": {
+        "name": "image_front"
+      },
+      "geometry_quality": {
+        "name": "geometry_quality",
+        "tooltip": "Fine surface relief starts at high. Low and medium models are about 2 units across, high and above about 1."
+      },
+      "file_format": {
+        "name": "file_format"
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "Seed controls whether the node should re-run; results are non-deterministic regardless of seed."
+      },
+      "image_back": {
+        "name": "image_back"
+      },
+      "image_left": {
+        "name": "image_left"
+      },
+      "image_right": {
+        "name": "image_right"
+      },
+      "image_top": {
+        "name": "image_top"
+      },
+      "image_bottom": {
+        "name": "image_bottom"
+      },
+      "control_after_generate": {
+        "name": "control after generate"
+      },
+      "geometry_quality_face_count": {
+        "name": "face_count"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model_3d",
+        "tooltip": null
+      }
+    }
+  },
+  "ByteDanceSeed3DImageToModel": {
+    "display_name": "ByteDance Seed3D 3.0: Image(s) to Model",
+    "description": "Turn photos of one object into a textured 3D model with ByteDance Seed3D 3.0. The front view is required; a back view fixes the side the front can't show.",
+    "inputs": {
+      "image_front": {
+        "name": "image_front"
+      },
+      "geometry_quality": {
+        "name": "geometry_quality",
+        "tooltip": "Fine surface relief starts at high. Low and medium models are about 2 units across, high and above about 1."
+      },
+      "texture_resolution": {
+        "name": "texture_resolution"
+      },
+      "file_format": {
+        "name": "file_format"
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "Seed controls whether the node should re-run; results are non-deterministic regardless of seed."
+      },
+      "image_back": {
+        "name": "image_back"
+      },
+      "image_left": {
+        "name": "image_left"
+      },
+      "image_right": {
+        "name": "image_right"
+      },
+      "image_top": {
+        "name": "image_top"
+      },
+      "image_bottom": {
+        "name": "image_bottom"
+      },
+      "control_after_generate": {
+        "name": "control after generate"
+      },
+      "geometry_quality_face_count": {
+        "name": "face_count"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model_3d",
+        "tooltip": null
+      },
+      "1": {
+        "name": "base_color",
+        "tooltip": null
+      },
+      "2": {
+        "name": "metallic",
+        "tooltip": null
+      },
+      "3": {
+        "name": "roughness",
+        "tooltip": null
+      }
+    }
+  },
   "ByteDanceSeedAudio": {
     "display_name": "ByteDance Seed Audio 1.0",
     "description": "Generate speech, music, sound effects and multi-speaker dialogue from a single prompt with ByteDance Seed Audio 1.0. Describe the voice(s), emotion, ambience, background music and sound effects in the prompt, and include the lines to speak. Optionally pick a built-in preset voice, clone voices from up to 3 reference clips (tagged {'@'}Audio1-3 in the prompt), or derive a voice from a character image. Up to 2 minutes of audio per run. The multilingual model supports 20 languages and timestamp-based timing control.",
@@ -4332,6 +4441,15 @@
       },
       "conditioning_from": {
         "name": "conditioning_from"
+      }
+    }
+  },
+  "ConditioningEmpty": {
+    "display_name": "Empty Conditioning",
+    "description": "Conditioning without a prompt, for models that don't use one. Needs no text encoder.",
+    "outputs": {
+      "0": {
+        "tooltip": null
       }
     }
   },
@@ -8171,7 +8289,7 @@
       },
       "threshold": {
         "name": "threshold",
-        "tooltip": "`result` is true when the score is at least this value. Clean, sharp images score about 7 to 8, badly damaged ones about 3 to 5."
+        "tooltip": "`result` is true when the score is at least this value. Clean, sharp images score about 7 to 8.5, badly damaged ones about 2 to 5."
       },
       "images": {
         "name": "images",
@@ -8214,7 +8332,7 @@
       },
       "threshold": {
         "name": "threshold",
-        "tooltip": "The answer is yes when the probability of yes is at least this value. Clear yes answers score about 0.85 to 0.92, so 0.9 or more rejects many of them."
+        "tooltip": "The answer is yes when the probability of yes is at least this value. Clear yes answers score about 0.97 to 0.99 with gemini-decision-2 and about 0.85 to 0.92 with gemini-decision-1."
       },
       "images": {
         "name": "images",
@@ -12523,6 +12641,25 @@
       }
     }
   },
+  "KandinskyImageSRScheduler": {
+    "display_name": "Kandinsky ImageSR Scheduler",
+    "description": "Sigmas for Kandinsky ImageSR, which samples in a single euler step. Creativity sets the starting sigma. Upscale the image with bicubic by the scale, split it into tiles of 1024x1024 or larger with 25{'%'} overlap, encode them with the FLUX.1 VAE, and merge the decoded tiles with the same overlap. Larger tiles score slightly higher and use more VRAM.",
+    "inputs": {
+      "scale": {
+        "name": "scale",
+        "tooltip": "The factor the image was upscaled by, 4 for anything larger. Values between 1, 2 and 4 interpolate between the reference levels."
+      },
+      "creativity": {
+        "name": "creativity",
+        "tooltip": "Higher generates more new detail. Fractional values interpolate between the reference levels."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": null
+      }
+    }
+  },
   "KarrasScheduler": {
     "display_name": "KarrasScheduler",
     "inputs": {
@@ -15051,15 +15188,19 @@
   },
   "LtxApiVideoAlphaGen": {
     "display_name": "LTX Video AlphaGen",
-    "description": "Extract a grayscale alpha matte (white is foreground) that matches the input video frame for frame. Use Get Video Components and Image To Mask to turn it into a mask. Audio is not kept.",
+    "description": "Extract a grayscale alpha matte (white is foreground) that matches the input video frame for frame. Optional masks pick which subject to matte. Use Get Video Components and Image To Mask to turn the matte into a mask. Audio is not kept.",
     "inputs": {
       "video": {
         "name": "video",
-        "tooltip": "Up to 10 seconds, at most 3840x2160 in either orientation."
+        "tooltip": "At most 3840x2160 in either orientation, short side at least 480. Up to 3072 frames at 1080p, 2800 frames at 1440p and 720 frames at 4K."
       },
       "seed": {
         "name": "seed",
         "tooltip": "Seed to determine if node should re-run; actual results are nondeterministic regardless of seed."
+      },
+      "mask_count": {
+        "name": "mask_count",
+        "tooltip": "How many subject masks to send. With 0, LTX mattes the main subject. Start with a mask on frame 0; more masks spread over the clip keep a fast subject tracked."
       },
       "control_after_generate": {
         "name": "control after generate"
@@ -15083,6 +15224,40 @@
       "prompt": {
         "name": "prompt",
         "tooltip": "Optional. Describe the finished shot: the pasted element and where it sits, where the light comes from, and the shadows or reflections you want. Naming another object or position makes LTX add one."
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "Seed to determine if node should re-run; actual results are nondeterministic regardless of seed."
+      },
+      "control_after_generate": {
+        "name": "control after generate"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": null
+      }
+    }
+  },
+  "LtxApiVideoLayoutToRender": {
+    "display_name": "LTX Video Layout to Render",
+    "description": "Render a 3D layout, such as a clay render or viewport playblast, in the look of a reference image. The layout sets the camera, motion and timing; the look image becomes the first frame. Keeps the size, frame rate, frame count and audio.",
+    "inputs": {
+      "video": {
+        "name": "video",
+        "tooltip": "The layout. 20 to 60 fps, up to 385 frames, long side at most 1920, short side at least 512."
+      },
+      "look": {
+        "name": "look",
+        "tooltip": "The layout's first frame rendered in the final look, e.g. with an image-edit model. It is center-cropped to the video. A look showing another scene replaces the layout's content."
+      },
+      "keyframes": {
+        "name": "keyframes",
+        "tooltip": "How many more rendered layout frames to pin to the clip."
+      },
+      "prompt": {
+        "name": "prompt",
+        "tooltip": "Describe the render. The look image drives the result, so the default works when it matches the layout. Objects named here can appear even if the layout has none."
       },
       "seed": {
         "name": "seed",
@@ -29742,7 +29917,7 @@
       },
       "generate_type": {
         "name": "generate_type",
-        "tooltip": "Geometry returns an untextured mesh as GLB only."
+        "tooltip": "Geometry returns an untextured mesh as GLB only, which the OBJ output then carries too."
       },
       "seed": {
         "name": "seed",
@@ -29814,7 +29989,7 @@
       },
       "generate_type": {
         "name": "generate_type",
-        "tooltip": "Geometry returns an untextured mesh as GLB only."
+        "tooltip": "Geometry returns an untextured mesh as GLB only, which the OBJ output then carries too."
       },
       "seed": {
         "name": "seed",
@@ -31628,7 +31803,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX, so the result arrives on the FBX output and the GLB output stays empty."
+        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX."
       },
       "geometry_quality": {
         "name": "geometry_quality"
@@ -31657,11 +31832,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -31705,7 +31880,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX, so the result arrives on the FBX output and the GLB output stays empty."
+        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX."
       },
       "geometry_quality": {
         "name": "geometry_quality"
@@ -31730,11 +31905,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -31861,7 +32036,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX, so the result arrives on the FBX output and the GLB output stays empty."
+        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX."
       },
       "geometry_quality": {
         "name": "geometry_quality"
@@ -31890,11 +32065,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -32116,11 +32291,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -32176,11 +32351,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -32239,11 +32414,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -32281,11 +32456,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Populated when out_format is glb."
+        "tooltip": "The model in out_format. GLB and FBX carry the same file."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Populated when out_format is fbx."
+        "tooltip": "The model in out_format. GLB and FBX carry the same file."
       }
     }
   },
@@ -32302,7 +32477,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX, so the result arrives on the FBX output and the GLB output stays empty."
+        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX."
       },
       "bake": {
         "name": "bake",
@@ -32324,11 +32499,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -32385,11 +32560,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Populated when out_format is glb."
+        "tooltip": "The model in out_format. GLB and FBX carry the same file."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Populated when out_format is fbx."
+        "tooltip": "The model in out_format. GLB and FBX carry the same file."
       }
     }
   },
@@ -32481,11 +32656,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Empty when the source model is FBX."
+        "tooltip": "The model in the source model's format: FBX for an FBX source such as a quad mesh, GLB otherwise. GLB and FBX carry the same file."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Only populated when the source model is FBX, e.g. a quad mesh."
+        "tooltip": "The model in the source model's format: FBX for an FBX source such as a quad mesh, GLB otherwise. GLB and FBX carry the same file."
       },
       "3": {
         "name": "UV atlas",
@@ -32632,7 +32807,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX, so the result arrives on the FBX output and the GLB output stays empty."
+        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX."
       },
       "geometry_quality": {
         "name": "geometry_quality"
@@ -32661,11 +32836,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -32709,7 +32884,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX, so the result arrives on the FBX output and the GLB output stays empty."
+        "tooltip": "Quad mesh output. Tripo delivers quad meshes as FBX."
       },
       "geometry_quality": {
         "name": "geometry_quality"
@@ -32734,11 +32909,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Empty when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Only populated when quad is enabled."
+        "tooltip": "The model as Tripo returned it: FBX when quad is enabled, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -32797,11 +32972,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Empty when the source is a quad mesh or an FBX import."
+        "tooltip": "The model as Tripo returned it: FBX for quad meshes and FBX imports, GLB otherwise. GLB and FBX carry the same file."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Tripo returns FBX for quad meshes and FBX imports; empty otherwise."
+        "tooltip": "The model as Tripo returned it: FBX for quad meshes and FBX imports, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },
@@ -32852,11 +33027,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Empty when the source is a quad mesh or an FBX import."
+        "tooltip": "The model as Tripo returned it: FBX for quad meshes and FBX imports, GLB otherwise. GLB and FBX carry the same file."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Tripo returns FBX for quad meshes and FBX imports; empty otherwise."
+        "tooltip": "The model as Tripo returned it: FBX for quad meshes and FBX imports, GLB otherwise. GLB and FBX carry the same file."
       }
     }
   },

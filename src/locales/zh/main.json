@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "无法打开此项目",
+    "assetsVisibilityNotice": "所有有权访问此项目的人都可以看到在此上传或生成的媒体。",
     "copy": {
       "copied": "已复制到 {project}",
       "copiedDescription": "{name} 现已位于 {project} 中。原件未更改。",
@@ -5287,6 +5288,7 @@
       "title": "复制到项目"
     },
     "create": {
+      "buildNotAdded": "项目已创建，但无法添加自定义构建。",
       "created": "项目已创建",
       "submit": "创建项目",
       "switchFailed": "你的项目已准备就绪，但我们无法切换到该项目。请从顶部的项目菜单中选择它。",
@@ -5313,13 +5315,20 @@
       "unknown": "出现问题。请重试。"
     },
     "form": {
+      "customBuild": "自定义构建",
+      "customBuildAdd": "添加自定义构建",
+      "customBuildCloudHint": "可选。运行可使用 Comfy Cloud 或此项目的构建。",
+      "customBuildOwnHint": "此项目中的运行仅使用其自身的构建。现在添加一个，或稍后从部署中添加。",
+      "customBuildPending": "项目创建后将添加一个自定义构建。",
+      "customBuildRemove": "移除",
+      "customBuildRemoveLabel": "移除自定义构建",
       "description": "描述",
       "descriptionPlaceholder": "此项目用于什么？",
       "members": "成员",
       "name": "名称",
       "namePlaceholder": "未命名",
       "runOn": "运行于",
-      "runOnOwn": "仅限自有机器",
+      "runOnOwn": "仅限已添加到此项目的构建",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "未命名 {number}",
       "workspace": "工作区"
@@ -5343,7 +5352,7 @@
       "invite": "邀请",
       "noMatches": "没有匹配的成员",
       "owner": "所有者",
-      "ownersSeeOutputs": "工作区所有者可以查看成员的输出。",
+      "ownersSeeOutputs": "工作区所有者可以查看项目资产。",
       "remove": "移除 {name}",
       "roleFor": "{name} 的角色",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "以下文件已被更改。您想在关闭之前保存它们吗？",
       "dirtyCloseAnyway": "仍然关闭",
       "dirtyCloseHint": "按住 Shift 关闭而不提示",
+      "dirtyCloseReadOnly": "您无权保存对以下文件的更改。关闭将丢弃您未保存的更改。",
+      "dirtyCloseReadOnlyTitle": "不保存就关闭？",
       "dirtyCloseTitle": "保存更改？",
       "renamedButBookmarksNotUpdated": "工作流已重命名，但无法更新你的书签",
       "status": {

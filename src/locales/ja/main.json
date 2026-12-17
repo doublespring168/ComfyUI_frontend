@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "この項目を開けませんでした",
+    "assetsVisibilityNotice": "このプロジェクトにアクセスできる全員が、ここでアップロードまたは生成されたメディアを閲覧できます。",
     "copy": {
       "copied": "{project}にコピーしました",
       "copiedDescription": "{name} は現在 {project} にあります。元のワークフローは変更されません。",
@@ -5287,6 +5288,7 @@
       "title": "プロジェクトにコピー"
     },
     "create": {
+      "buildNotAdded": "プロジェクトは作成されましたが、カスタムビルドを追加できませんでした。",
       "created": "プロジェクトを作成しました",
       "submit": "プロジェクトを作成",
       "switchFailed": "プロジェクトの準備は完了しましたが、切り替えられませんでした。上部のプロジェクトメニューから選択してください。",
@@ -5313,13 +5315,20 @@
       "unknown": "問題が発生しました。もう一度お試しください。"
     },
     "form": {
+      "customBuild": "カスタムビルド",
+      "customBuildAdd": "カスタムビルドを追加",
+      "customBuildCloudHint": "任意。実行では Comfy Cloud またはこのプロジェクトのビルドを使用できます。",
+      "customBuildOwnHint": "このプロジェクトでの実行では、このプロジェクト独自のビルドのみを使用します。今すぐ追加するか、後で「デプロイ」から追加してください。",
+      "customBuildPending": "プロジェクトの作成後にカスタムビルドが追加されます。",
+      "customBuildRemove": "削除",
+      "customBuildRemoveLabel": "カスタムビルドを削除",
       "description": "説明",
       "descriptionPlaceholder": "このプロジェクトの目的は何ですか？",
       "members": "メンバー",
       "name": "名前",
       "namePlaceholder": "無題",
       "runOn": "実行環境",
-      "runOnOwn": "自分のマシンのみ",
+      "runOnOwn": "このプロジェクトに追加されたビルドのみ",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "無題 {number}",
       "workspace": "ワークスペース"
@@ -5343,7 +5352,7 @@
       "invite": "招待",
       "noMatches": "一致するメンバーはいません",
       "owner": "オーナー",
-      "ownersSeeOutputs": "ワークスペースの所有者は、メンバーの出力を確認できます。",
+      "ownersSeeOutputs": "ワークスペースの所有者はプロジェクトアセットを閲覧できます。",
       "remove": "{name}を削除",
       "roleFor": "{name}の役割",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "以下のファイルが変更されました。閉じる前に保存しますか？",
       "dirtyCloseAnyway": "とにかく閉じる",
       "dirtyCloseHint": "Shiftキーを押しながら閉じると、プロンプトなしで閉じます",
+      "dirtyCloseReadOnly": "以下のファイルへの変更を保存する権限がありません。閉じると、未保存の変更は破棄されます。",
+      "dirtyCloseReadOnlyTitle": "保存せずに閉じますか？",
       "dirtyCloseTitle": "変更を保存しますか？",
       "renamedButBookmarksNotUpdated": "ワークフローの名前は変更されましたが、ブックマークを更新できませんでした",
       "status": {

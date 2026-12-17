@@ -2412,6 +2412,115 @@
       }
     }
   },
+  "ByteDanceSeed3DImageToMesh": {
+    "description": "Transformez les photos d'un objet en un maillage 3D sans texture avec ByteDance Seed3D 3.0, pour l'impression 3D ou comme modèle de base. La vue de face est obligatoire ; une vue arrière corrige le côté que la vue de face ne peut pas montrer.",
+    "display_name": "ByteDance Seed3D 3.0 : Image(s) en maillage",
+    "inputs": {
+      "control_after_generate": {
+        "name": "contrôle après génération"
+      },
+      "file_format": {
+        "name": "file_format"
+      },
+      "geometry_quality": {
+        "name": "geometry_quality",
+        "tooltip": "Les détails fins du relief de surface apparaissent à partir de la qualité élevée. Les modèles de qualité faible et moyenne mesurent environ 2 unités de large, ceux de qualité élevée et supérieure environ 1."
+      },
+      "geometry_quality_face_count": {
+        "name": "face_count"
+      },
+      "image_back": {
+        "name": "image_back"
+      },
+      "image_bottom": {
+        "name": "image_bottom"
+      },
+      "image_front": {
+        "name": "image_front"
+      },
+      "image_left": {
+        "name": "image_left"
+      },
+      "image_right": {
+        "name": "image_right"
+      },
+      "image_top": {
+        "name": "image_top"
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "La graine contrôle si le nœud doit être réexécuté ; les résultats ne sont pas déterministes, quelle que soit la graine."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model_3d",
+        "tooltip": null
+      }
+    }
+  },
+  "ByteDanceSeed3DImageToModel": {
+    "description": "Transformez les photos d'un objet en un modèle 3D texturé avec ByteDance Seed3D 3.0. La vue de face est obligatoire ; une vue arrière corrige le côté que la vue de face ne peut pas montrer.",
+    "display_name": "ByteDance Seed3D 3.0 : Image(s) en modèle",
+    "inputs": {
+      "control_after_generate": {
+        "name": "contrôle après génération"
+      },
+      "file_format": {
+        "name": "file_format"
+      },
+      "geometry_quality": {
+        "name": "geometry_quality",
+        "tooltip": "Les détails fins du relief de surface apparaissent à partir de la qualité élevée. Les modèles de qualité faible et moyenne mesurent environ 2 unités de large, ceux de qualité élevée et supérieure environ 1."
+      },
+      "geometry_quality_face_count": {
+        "name": "face_count"
+      },
+      "image_back": {
+        "name": "image_back"
+      },
+      "image_bottom": {
+        "name": "image_bottom"
+      },
+      "image_front": {
+        "name": "image_front"
+      },
+      "image_left": {
+        "name": "image_left"
+      },
+      "image_right": {
+        "name": "image_right"
+      },
+      "image_top": {
+        "name": "image_top"
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "La graine contrôle si le nœud doit être réexécuté ; les résultats ne sont pas déterministes, quelle que soit la graine."
+      },
+      "texture_resolution": {
+        "name": "texture_resolution"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model_3d",
+        "tooltip": null
+      },
+      "1": {
+        "name": "base_color",
+        "tooltip": null
+      },
+      "2": {
+        "name": "metallic",
+        "tooltip": null
+      },
+      "3": {
+        "name": "roughness",
+        "tooltip": null
+      }
+    }
+  },
   "ByteDanceSeedAudio": {
     "description": "Générez de la parole, de la musique, des effets sonores et des dialogues multi-intervenants à partir d’un seul prompt avec ByteDance Seed Audio 1.0. Décrivez dans le prompt la ou les voix, l’émotion, l’ambiance, la musique de fond et les effets sonores, puis incluez les répliques à prononcer. Vous pouvez éventuellement choisir une voix prédéfinie intégrée, cloner des voix à partir de jusqu’à 3 clips de référence (étiquetés {'@'}Audio1-3 dans le prompt), ou dériver une voix à partir d’une image de personnage. Jusqu’à 2 minutes d’audio par exécution. Le modèle multilingue prend en charge 20 langues et le contrôle du timing basé sur des horodatages.",
     "display_name": "ByteDance Seed Audio 1.0",
@@ -4332,6 +4441,15 @@
       },
       "conditioning_to": {
         "name": "conditionnement_vers"
+      }
+    }
+  },
+  "ConditioningEmpty": {
+    "description": "Conditionnement sans prompt, pour les modèles qui n'en utilisent pas. Ne nécessite pas d'encodeur de texte.",
+    "display_name": "Conditionnement vide",
+    "outputs": {
+      "0": {
+        "tooltip": null
       }
     }
   },
@@ -8291,7 +8409,7 @@
       },
       "threshold": {
         "name": "seuil",
-        "tooltip": "`result` est vrai lorsque le score atteint au moins cette valeur. Les images nettes et bien définies obtiennent environ 7 à 8, les images fortement dégradées environ 3 à 5."
+        "tooltip": "`result` est vrai lorsque le score est au moins égal à cette valeur. Les images propres et nettes obtiennent un score d'environ 7 à 8,5, celles qui sont fortement endommagées d'environ 2 à 5."
       },
       "video": {
         "name": "vidéo",
@@ -8334,7 +8452,7 @@
       },
       "threshold": {
         "name": "seuil",
-        "tooltip": "La réponse est oui lorsque la probabilité de oui atteint au moins cette valeur. Les réponses clairement affirmatives obtiennent un score d’environ 0.85 à 0.92 ; ainsi, 0.9 ou plus en rejette beaucoup."
+        "tooltip": "La réponse est oui lorsque la probabilité de oui est au moins égale à cette valeur. Les réponses clairement oui obtiennent un score d'environ 0,97 à 0,99 avec gemini-decision-2 et d'environ 0,85 à 0,92 avec gemini-decision-1."
       },
       "video": {
         "name": "vidéo",
@@ -12637,6 +12755,25 @@
       }
     }
   },
+  "KandinskyImageSRScheduler": {
+    "description": "Sigmas pour Kandinsky ImageSR, qui échantillonne en une seule étape Euler. La créativité définit le sigma initial. Agrandissez l'image en bicubique selon l'échelle, découpez-la en tuiles de 1024x1024 ou plus avec un chevauchement de 25{'%'}, encodez-les avec le FLUX.1 VAE, puis fusionnez les tuiles décodées avec le même chevauchement. Les tuiles plus grandes obtiennent un score légèrement plus élevé et utilisent davantage de VRAM.",
+    "display_name": "Planificateur Kandinsky ImageSR",
+    "inputs": {
+      "creativity": {
+        "name": "créativité",
+        "tooltip": "Une valeur plus élevée génère davantage de nouveaux détails. Les valeurs fractionnaires interpolent entre les niveaux de référence."
+      },
+      "scale": {
+        "name": "échelle",
+        "tooltip": "Le facteur d'agrandissement de l'image ; utilisez 4 pour toute valeur supérieure. Les valeurs entre 1, 2 et 4 interpolent entre les niveaux de référence."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": null
+      }
+    }
+  },
   "KarrasScheduler": {
     "display_name": "PlanificateurKarras",
     "inputs": {
@@ -15834,11 +15971,15 @@
     }
   },
   "LtxApiVideoAlphaGen": {
-    "description": "Extrayez un cache alpha en niveaux de gris (le blanc correspond au premier plan) qui correspond à la vidéo d’entrée image par image. Utilisez Get Video Components et Image To Mask pour le transformer en masque. L’audio n’est pas conservé.",
+    "description": "Extrait un cache alpha en niveaux de gris (le blanc correspond au premier plan) qui correspond à la vidéo d'entrée image par image. Des masques facultatifs sélectionnent le sujet à détourer. Utilisez Get Video Components et Image To Mask pour transformer le cache en masque. L'audio n'est pas conservé.",
     "display_name": "LTX Video AlphaGen",
     "inputs": {
       "control_after_generate": {
         "name": "contrôle après génération"
+      },
+      "mask_count": {
+        "name": "nombre_de_masques",
+        "tooltip": "Le nombre de masques de sujet à envoyer. Avec 0, LTX détourne le sujet principal. Commencez avec un masque sur l'image 0 ; davantage de masques répartis sur le clip permettent de suivre un sujet rapide."
       },
       "seed": {
         "name": "graine",
@@ -15846,7 +15987,7 @@
       },
       "video": {
         "name": "vidéo",
-        "tooltip": "Jusqu’à 10 secondes, avec un maximum de 3840x2160 dans les deux orientations."
+        "tooltip": "Au maximum 3840x2160 dans l'une ou l'autre orientation, avec un côté court d'au moins 480. Jusqu'à 3072 images à 1080p, 2800 images à 1440p et 720 images à 4K."
       }
     },
     "outputs": {
@@ -15874,6 +16015,40 @@
       "video": {
         "name": "vidéo",
         "tooltip": "Le composite approximatif : l’élément déjà placé sur la séquence. De 20 à 60 fps, jusqu’à 20 secondes, au moins 448x256 et au plus 3840x2176 dans les deux orientations. Jusqu’à 761 images à 1080p, 417 images à 1440p et 185 images en 4K."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": null
+      }
+    }
+  },
+  "LtxApiVideoLayoutToRender": {
+    "description": "Effectue le rendu d'une disposition 3D, telle qu'un rendu argile ou un playblast de viewport, dans le style d'une image de référence. La disposition définit la caméra, le mouvement et le minutage ; l'image de style devient la première image. Conserve les dimensions, la fréquence d'images, le nombre d'images et l'audio.",
+    "display_name": "Disposition vidéo LTX vers rendu",
+    "inputs": {
+      "control_after_generate": {
+        "name": "contrôle après génération"
+      },
+      "keyframes": {
+        "name": "images clés",
+        "tooltip": "Le nombre d'images supplémentaires de la disposition rendue à ancrer au clip."
+      },
+      "look": {
+        "name": "style",
+        "tooltip": "La première image de la disposition, rendue avec l'apparence finale, par ex. avec un modèle d'édition d'image. Elle est recadrée au centre au format de la vidéo. Un style montrant une autre scène remplace le contenu de la disposition."
+      },
+      "prompt": {
+        "name": "invite",
+        "tooltip": "Décrivez le rendu. L'image de style détermine le résultat ; la valeur par défaut fonctionne donc lorsqu'elle correspond à la disposition. Les objets mentionnés ici peuvent apparaître même si la disposition n'en contient aucun."
+      },
+      "seed": {
+        "name": "graine",
+        "tooltip": "Graine permettant de déterminer si le nœud doit être réexécuté ; les résultats réels ne sont pas déterministes, quelle que soit la graine."
+      },
+      "video": {
+        "name": "vidéo",
+        "tooltip": "La disposition. De 20 à 60 ips, jusqu'à 385 images, côté long d'au plus 1920 et côté court d'au moins 512."
       }
     },
     "outputs": {
@@ -29741,7 +29916,7 @@
       },
       "generate_type": {
         "name": "type de génération",
-        "tooltip": "Geometry renvoie un maillage non texturé au format GLB uniquement."
+        "tooltip": "Geometry renvoie uniquement un maillage sans texture au format GLB, que la sortie OBJ contient alors également."
       },
       "generate_type_bake_lighting": {
         "name": "pré-calculer l’éclairage"
@@ -29809,7 +29984,7 @@
       },
       "generate_type": {
         "name": "generate_type",
-        "tooltip": "Géométrie renvoie un maillage sans texture uniquement au format GLB."
+        "tooltip": "Geometry renvoie uniquement un maillage sans texture au format GLB, que la sortie OBJ contient alors également."
       },
       "generate_type_bake_lighting": {
         "name": "bake_lighting"
@@ -31617,7 +31792,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Sortie de maillage en quads. Tripo fournit les maillages en quads au format FBX ; le résultat arrive donc sur la sortie FBX et la sortie GLB reste vide."
+        "tooltip": "Sortie de maillage quad. Tripo fournit les maillages quad au format FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31657,11 +31832,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Renseigné uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -31698,7 +31873,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Sortie de maillage quad. Tripo fournit les maillages quad au format FBX ; le résultat arrive donc sur la sortie FBX et la sortie GLB reste vide."
+        "tooltip": "Sortie de maillage quad. Tripo fournit les maillages quad au format FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31730,11 +31905,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Renseigné uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -31854,7 +32029,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Sortie de maillage en quads. Tripo fournit les maillages en quads au format FBX ; le résultat arrive donc sur la sortie FBX et la sortie GLB reste vide."
+        "tooltip": "Sortie de maillage quad. Tripo fournit les maillages quad au format FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31890,11 +32065,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Renseigné uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32116,11 +32291,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Renseigné uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32176,11 +32351,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Renseigné uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32239,11 +32414,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Renseigné uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32281,11 +32456,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Renseigné lorsque out_format est glb."
+        "tooltip": "Le modèle au format out_format. GLB et FBX contiennent le même fichier."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Renseigné lorsque out_format est fbx."
+        "tooltip": "Le modèle au format out_format. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32310,7 +32485,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Sortie de maillage en quads. Tripo fournit les maillages en quads au format FBX ; le résultat arrive donc sur la sortie FBX et la sortie GLB reste vide."
+        "tooltip": "Sortie de maillage quadrangulaire. Tripo fournit les maillages quadrangulaires au format FBX."
       }
     },
     "outputs": {
@@ -32324,11 +32499,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Renseigné uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32385,11 +32560,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Renseignée lorsque out_format est glb."
+        "tooltip": "Le modèle au format out_format. GLB et FBX contiennent le même fichier."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Renseignée lorsque out_format est fbx."
+        "tooltip": "Le modèle au format out_format. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32481,11 +32656,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vide lorsque le modèle source est au format FBX."
+        "tooltip": "Le modèle au format du modèle source : FBX pour une source FBX telle qu'un maillage quadrangulaire, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Renseigné uniquement lorsque le modèle source est au format FBX, par exemple un maillage de quads."
+        "tooltip": "Le modèle au format du modèle source : FBX pour une source FBX telle qu'un maillage quadrangulaire, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "3": {
         "name": "Atlas UV",
@@ -32624,7 +32799,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Sortie de maillage quad. Tripo fournit les maillages quad au format FBX ; le résultat arrive donc sur la sortie FBX et la sortie GLB reste vide."
+        "tooltip": "Sortie de maillage quadrangulaire. Tripo fournit les maillages quadrangulaires au format FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -32661,11 +32836,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Renseignée uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32705,7 +32880,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Sortie de maillage quad. Tripo fournit les maillages quad au format FBX ; le résultat apparaît donc sur la sortie FBX et la sortie GLB reste vide."
+        "tooltip": "Sortie de maillage quadrangulaire. Tripo fournit les maillages quadrangulaires au format FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -32734,11 +32909,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vide lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Renseignée uniquement lorsque quad est activé."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX lorsque quad est activé, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32797,11 +32972,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Vide lorsque la source est un maillage quadrangulaire ou une importation FBX."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX pour les maillages quadrangulaires et les importations FBX, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Tripo renvoie un FBX pour les maillages quadrangulaires et les importations FBX ; vide sinon."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX pour les maillages quadrangulaires et les importations FBX, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },
@@ -32852,11 +33027,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Vide lorsque la source est un maillage quad ou une importation FBX."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX pour les maillages quadrangulaires et les importations FBX, GLB sinon. GLB et FBX contiennent le même fichier."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Tripo renvoie un FBX pour les maillages quad et les importations FBX ; vide sinon."
+        "tooltip": "Le modèle tel que Tripo l'a renvoyé : FBX pour les maillages quadrangulaires et les importations FBX, GLB sinon. GLB et FBX contiennent le même fichier."
       }
     }
   },

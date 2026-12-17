@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "Dieses Element konnte nicht geöffnet werden",
+    "assetsVisibilityNotice": "Alle Personen mit Zugriff auf dieses Projekt können hier hochgeladene oder generierte Medien sehen.",
     "copy": {
       "copied": "In {project} kopiert",
       "copiedDescription": "{name} befindet sich jetzt in {project}. Das Original bleibt unverändert.",
@@ -5287,6 +5288,7 @@
       "title": "In Projekt kopieren"
     },
     "create": {
+      "buildNotAdded": "Projekt erstellt, aber der benutzerdefinierte Build konnte nicht hinzugefügt werden.",
       "created": "Projekt erstellt",
       "submit": "Projekt erstellen",
       "switchFailed": "Ihr Projekt ist bereit, aber wir konnten nicht zu ihm wechseln. Wählen Sie es oben im Projektmenü aus.",
@@ -5313,13 +5315,20 @@
       "unknown": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
     },
     "form": {
+      "customBuild": "Benutzerdefinierter Build",
+      "customBuildAdd": "Benutzerdefinierten Build hinzufügen",
+      "customBuildCloudHint": "Optional. Ausführungen können Comfy Cloud oder den Build dieses Projekts verwenden.",
+      "customBuildOwnHint": "Ausführungen in diesem Projekt verwenden nur die eigenen Builds. Fügen Sie jetzt einen hinzu oder später über Deploy.",
+      "customBuildPending": "Nach dem Erstellen des Projekts wird ein benutzerdefinierter Build hinzugefügt.",
+      "customBuildRemove": "Entfernen",
+      "customBuildRemoveLabel": "Benutzerdefinierten Build entfernen",
       "description": "Beschreibung",
       "descriptionPlaceholder": "Wofür ist dieses Projekt gedacht?",
       "members": "Mitglieder",
       "name": "Name",
       "namePlaceholder": "Ohne Titel",
       "runOn": "Ausführen auf",
-      "runOnOwn": "Nur auf eigenen Rechnern",
+      "runOnOwn": "Nur diesem Projekt hinzugefügte Builds",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "Ohne Titel {number}",
       "workspace": "Workspace"
@@ -5343,7 +5352,7 @@
       "invite": "Einladen",
       "noMatches": "Keine passenden Mitglieder",
       "owner": "Inhaber",
-      "ownersSeeOutputs": "Workspace-Inhaber können die Outputs der Mitglieder sehen.",
+      "ownersSeeOutputs": "Workspace-Eigentümer können Projekt-Assets sehen.",
       "remove": "{name} entfernen",
       "roleFor": "Rolle für {name}",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "Die unten aufgeführten Dateien wurden geändert. Möchten Sie sie vor dem Schließen speichern?",
       "dirtyCloseAnyway": "Trotzdem schließen",
       "dirtyCloseHint": "Halten Sie Umschalt gedrückt, um ohne Nachfrage zu schließen",
+      "dirtyCloseReadOnly": "Sie haben keine Berechtigung, Änderungen an den untenstehenden Dateien zu speichern. Beim Schließen werden Ihre ungespeicherten Änderungen verworfen.",
+      "dirtyCloseReadOnlyTitle": "Ohne Speichern schließen?",
       "dirtyCloseTitle": "Änderungen speichern?",
       "renamedButBookmarksNotUpdated": "Workflow umbenannt, aber Ihre Lesezeichen konnten nicht aktualisiert werden",
       "status": {

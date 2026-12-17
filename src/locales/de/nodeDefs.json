@@ -2412,6 +2412,115 @@
       }
     }
   },
+  "ByteDanceSeed3DImageToMesh": {
+    "description": "Wandeln Sie Fotos eines einzelnen Objekts mit ByteDance Seed3D 3.0 in ein untexturiertes 3D-Mesh um, für den 3D-Druck oder als Basismodell. Die Vorderansicht ist erforderlich; eine Rückansicht korrigiert die Seite, die die Vorderansicht nicht zeigen kann.",
+    "display_name": "ByteDance Seed3D 3.0: Bild(er) zu Mesh",
+    "inputs": {
+      "control_after_generate": {
+        "name": "Steuerung nach Generierung"
+      },
+      "file_format": {
+        "name": "file_format"
+      },
+      "geometry_quality": {
+        "name": "geometry_quality",
+        "tooltip": "Feine Oberflächenreliefs gibt es ab „Hoch“. Modelle mit niedriger und mittlerer Qualität sind etwa 2 Einheiten breit, Modelle mit hoher und höherer Qualität etwa 1."
+      },
+      "geometry_quality_face_count": {
+        "name": "face_count"
+      },
+      "image_back": {
+        "name": "image_back"
+      },
+      "image_bottom": {
+        "name": "image_bottom"
+      },
+      "image_front": {
+        "name": "image_front"
+      },
+      "image_left": {
+        "name": "image_left"
+      },
+      "image_right": {
+        "name": "image_right"
+      },
+      "image_top": {
+        "name": "image_top"
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "Der Seed steuert, ob der Node erneut ausgeführt wird; die Ergebnisse sind unabhängig vom Seed nicht deterministisch."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model_3d",
+        "tooltip": null
+      }
+    }
+  },
+  "ByteDanceSeed3DImageToModel": {
+    "description": "Wandeln Sie Fotos eines einzelnen Objekts mit ByteDance Seed3D 3.0 in ein texturiertes 3D-Modell um. Die Vorderansicht ist erforderlich; eine Rückansicht korrigiert die Seite, die die Vorderansicht nicht zeigen kann.",
+    "display_name": "ByteDance Seed3D 3.0: Bild(er) zu Modell",
+    "inputs": {
+      "control_after_generate": {
+        "name": "Steuerung nach Generierung"
+      },
+      "file_format": {
+        "name": "file_format"
+      },
+      "geometry_quality": {
+        "name": "geometry_quality",
+        "tooltip": "Feine Oberflächenreliefs gibt es ab „Hoch“. Modelle mit niedriger und mittlerer Qualität sind etwa 2 Einheiten breit, Modelle mit hoher und höherer Qualität etwa 1."
+      },
+      "geometry_quality_face_count": {
+        "name": "face_count"
+      },
+      "image_back": {
+        "name": "image_back"
+      },
+      "image_bottom": {
+        "name": "image_bottom"
+      },
+      "image_front": {
+        "name": "image_front"
+      },
+      "image_left": {
+        "name": "image_left"
+      },
+      "image_right": {
+        "name": "image_right"
+      },
+      "image_top": {
+        "name": "image_top"
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "Der Seed steuert, ob der Node erneut ausgeführt wird; die Ergebnisse sind unabhängig vom Seed nicht deterministisch."
+      },
+      "texture_resolution": {
+        "name": "texture_resolution"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model_3d",
+        "tooltip": null
+      },
+      "1": {
+        "name": "base_color",
+        "tooltip": null
+      },
+      "2": {
+        "name": "metallic",
+        "tooltip": null
+      },
+      "3": {
+        "name": "roughness",
+        "tooltip": null
+      }
+    }
+  },
   "ByteDanceSeedAudio": {
     "description": "Generiert Sprache, Musik, Soundeffekte und Dialoge mit mehreren Sprechern aus einem einzelnen Prompt mit ByteDance Seed Audio 1.0. Beschreiben Sie die Stimme(n), Emotionen, Atmosphäre, Hintergrundmusik und Soundeffekte im Prompt und geben Sie die zu sprechenden Zeilen an. Wählen Sie optional eine integrierte voreingestellte Stimme, klonen Sie Stimmen aus bis zu 3 Referenzclips (im Prompt mit {'@'}Audio1-3 markiert) oder leiten Sie eine Stimme aus einem Charakterbild ab. Bis zu 2 Minuten Audio pro Ausführung. Das mehrsprachige Modell unterstützt 20 Sprachen und zeitstempelbasierte Zeitsteuerung.",
     "display_name": "ByteDance Seed Audio 1.0",
@@ -4332,6 +4441,15 @@
       },
       "conditioning_to": {
         "name": "conditioning_to"
+      }
+    }
+  },
+  "ConditioningEmpty": {
+    "description": "Conditioning ohne Prompt für Modelle, die keinen verwenden. Kein Text-Encoder erforderlich.",
+    "display_name": "Leeres Conditioning",
+    "outputs": {
+      "0": {
+        "tooltip": null
       }
     }
   },
@@ -8291,7 +8409,7 @@
       },
       "threshold": {
         "name": "threshold",
-        "tooltip": "`result` ist true, wenn die Bewertung mindestens diesem Wert entspricht. Saubere, scharfe Bilder erreichen etwa 7 bis 8, stark beschädigte etwa 3 bis 5."
+        "tooltip": "`result` ist wahr, wenn der Score mindestens diesen Wert erreicht. Saubere, scharfe Bilder erreichen etwa 7 bis 8,5, stark beschädigte etwa 2 bis 5."
       },
       "video": {
         "name": "Video",
@@ -8334,7 +8452,7 @@
       },
       "threshold": {
         "name": "Schwellenwert",
-        "tooltip": "Die Antwort lautet „Ja“, wenn die Wahrscheinlichkeit für „Ja“ mindestens diesem Wert entspricht. Eindeutige Ja-Antworten erreichen einen Score von etwa 0,85 bis 0,92; 0,9 oder mehr weist daher viele davon zurück."
+        "tooltip": "Die Antwort lautet Ja, wenn die Wahrscheinlichkeit für Ja mindestens diesen Wert beträgt. Eindeutige Ja-Antworten erreichen mit gemini-decision-2 etwa 0,97 bis 0,99 und mit gemini-decision-1 etwa 0,85 bis 0,92."
       },
       "video": {
         "name": "Video",
@@ -12637,6 +12755,25 @@
       }
     }
   },
+  "KandinskyImageSRScheduler": {
+    "description": "Sigmas für Kandinsky ImageSR, das in einem einzigen Euler-Schritt sampelt. Kreativität legt das Start-Sigma fest. Skalieren Sie das Bild mit bikubischer Interpolation um den Skalierungsfaktor hoch, teilen Sie es mit {'%'} Überlappung in Kacheln von 1024x1024 oder größer auf, kodieren Sie diese mit dem FLUX.1 VAE und führen Sie die dekodierten Kacheln mit derselben Überlappung zusammen. Größere Kacheln erzielen etwas höhere Bewertungen und benötigen mehr VRAM.",
+    "display_name": "Kandinsky-ImageSR-Scheduler",
+    "inputs": {
+      "creativity": {
+        "name": "Kreativität",
+        "tooltip": "Höhere Werte erzeugen mehr neue Details. Dezimalwerte interpolieren zwischen den Referenzstufen."
+      },
+      "scale": {
+        "name": "Skalierung",
+        "tooltip": "Der Faktor, um den das Bild hochskaliert wurde; für alles Größere 4. Werte zwischen 1, 2 und 4 interpolieren zwischen den Referenzstufen."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": null
+      }
+    }
+  },
   "KarrasScheduler": {
     "display_name": "KarrasScheduler",
     "inputs": {
@@ -15834,11 +15971,15 @@
     }
   },
   "LtxApiVideoAlphaGen": {
-    "description": "Extrahieren Sie eine Graustufen-Alpha-Matte (Weiß ist Vordergrund), die dem Eingabevideo Frame für Frame entspricht. Verwenden Sie Get Video Components und Image To Mask, um sie in eine mask umzuwandeln. Audio wird nicht beibehalten.",
+    "description": "Extrahiert eine Graustufen-Alpha-Matte (Weiß ist der Vordergrund), die dem Eingabevideo Frame für Frame entspricht. Optionale mask wählen aus, welches Subjekt mattiert wird. Verwenden Sie „Get Video Components“ und „Image To Mask“, um die Matte in eine mask umzuwandeln. Audio wird nicht beibehalten.",
     "display_name": "LTX Video AlphaGen",
     "inputs": {
       "control_after_generate": {
         "name": "Steuerung nach Generierung"
+      },
+      "mask_count": {
+        "name": "mask_count",
+        "tooltip": "Wie viele Subjekt-mask gesendet werden sollen. Bei 0 mattiert LTX das Hauptsubjekt. Beginnen Sie mit einer mask bei Frame 0; weitere über den Clip verteilte mask sorgen dafür, dass ein schnelles Subjekt verfolgt wird."
       },
       "seed": {
         "name": "Seed",
@@ -15846,7 +15987,7 @@
       },
       "video": {
         "name": "Video",
-        "tooltip": "Bis zu 10 Sekunden, maximal 3840x2160 in jeder Ausrichtung."
+        "tooltip": "In jeder Ausrichtung höchstens 3840x2160, kurze Seite mindestens 480. Bis zu 3072 Frames bei 1080p, 2800 Frames bei 1440p und 720 Frames bei 4K."
       }
     },
     "outputs": {
@@ -15874,6 +16015,40 @@
       "video": {
         "name": "Video",
         "tooltip": "Die grobe Komposition: das bereits über dem Filmmaterial platzierte Element. 20 bis 60 fps, bis zu 20 Sekunden, mindestens 448x256 und höchstens 3840x2176, in beliebiger Ausrichtung. Bis zu 761 Frames bei 1080p, 417 Frames bei 1440p und 185 Frames bei 4K."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": null
+      }
+    }
+  },
+  "LtxApiVideoLayoutToRender": {
+    "description": "Rendert ein 3D-Layout, etwa ein Clay-Render oder einen Viewport-Playblast, im Look eines Referenzbildes. Das Layout legt Kamera, Bewegung und Timing fest; das Look-Bild wird zum ersten Frame. Größe, Framerate, Frame-Anzahl und Audio bleiben erhalten.",
+    "display_name": "LTX-Video-Layout zum Rendern",
+    "inputs": {
+      "control_after_generate": {
+        "name": "Steuerung nach der Generierung"
+      },
+      "keyframes": {
+        "name": "Keyframes",
+        "tooltip": "Wie viele weitere gerenderte Layout-Frames am Clip fixiert werden sollen."
+      },
+      "look": {
+        "name": "Look",
+        "tooltip": "Der erste Frame des Layouts, im endgültigen Look gerendert, z. B. mit einem Bildbearbeitungsmodell. Er wird auf das Video zugeschnitten. Ein Look, der eine andere Szene zeigt, ersetzt den Inhalt des Layouts."
+      },
+      "prompt": {
+        "name": "Prompt",
+        "tooltip": "Beschreiben Sie das Render. Das Look-Bild bestimmt das Ergebnis; daher funktioniert der Standardwert, wenn es zum Layout passt. Hier benannte Objekte können erscheinen, auch wenn das Layout keine enthält."
+      },
+      "seed": {
+        "name": "Seed",
+        "tooltip": "Seed, um zu bestimmen, ob der Node erneut ausgeführt werden soll; die tatsächlichen Ergebnisse sind unabhängig vom Seed nicht deterministisch."
+      },
+      "video": {
+        "name": "Video",
+        "tooltip": "Das Layout. 20 bis 60 fps, bis zu 385 Frames, lange Seite höchstens 1920, kurze Seite mindestens 512."
       }
     },
     "outputs": {
@@ -29741,7 +29916,7 @@
       },
       "generate_type": {
         "name": "Generierungstyp",
-        "tooltip": "Geometrie gibt nur ein untexturiertes Mesh als GLB zurück."
+        "tooltip": "Geometry gibt ein untexturiertes Mesh nur als GLB zurück, das dann auch vom OBJ-Output übertragen wird."
       },
       "generate_type_bake_lighting": {
         "name": "Beleuchtung einbacken"
@@ -29809,7 +29984,7 @@
       },
       "generate_type": {
         "name": "Generierungstyp",
-        "tooltip": "Geometrie gibt ein untexturiertes Mesh nur als GLB zurück."
+        "tooltip": "Geometry gibt ein untexturiertes Mesh nur als GLB zurück, das dann auch vom OBJ-Output übertragen wird."
       },
       "generate_type_bake_lighting": {
         "name": "Beleuchtung einbrennen"
@@ -31617,7 +31792,7 @@
       },
       "quad": {
         "name": "Quad",
-        "tooltip": "Quad-Mesh-Ausgabe. Tripo liefert Quad-Meshes als FBX, daher erscheint das Ergebnis am FBX-Ausgang und der GLB-Ausgang bleibt leer."
+        "tooltip": "Quad-Mesh-Output. Tripo liefert Quad-Meshes als FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31657,11 +31832,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Nur befüllt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -31698,7 +31873,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad-Mesh-Ausgabe. Tripo liefert Quad-Meshes als FBX, daher erscheint das Ergebnis am FBX-Ausgang und der GLB-Ausgang bleibt leer."
+        "tooltip": "Quad-Mesh-Output. Tripo liefert Quad-Meshes als FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31730,11 +31905,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Nur belegt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -31854,7 +32029,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad-Mesh-Ausgabe. Tripo liefert Quad-Meshes als FBX, daher erscheint das Ergebnis am FBX-Ausgang und der GLB-Ausgang bleibt leer."
+        "tooltip": "Quad-Mesh-Output. Tripo liefert Quad-Meshes als FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -31890,11 +32065,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Nur gefüllt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32116,11 +32291,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Wird nur befüllt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32176,11 +32351,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Nur ausgefüllt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32239,11 +32414,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Nur ausgefüllt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32281,11 +32456,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Gefüllt, wenn out_format glb ist."
+        "tooltip": "Das Modell im out_format. GLB und FBX enthalten dieselbe Datei."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Gefüllt, wenn out_format fbx ist."
+        "tooltip": "Das Modell im out_format. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32310,7 +32485,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad-Mesh-Output. Tripo liefert Quad-Meshes als FBX, daher erscheint das Ergebnis am FBX-Output und der GLB-Output bleibt leer."
+        "tooltip": "Quad-Mesh-Ausgabe. Tripo liefert Quad-Meshes als FBX."
       }
     },
     "outputs": {
@@ -32324,11 +32499,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn Quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Nur gefüllt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn Quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32385,11 +32560,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Wird befüllt, wenn out_format glb ist."
+        "tooltip": "Das Modell im out_format. GLB und FBX enthalten dieselbe Datei."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Wird befüllt, wenn out_format fbx ist."
+        "tooltip": "Das Modell im out_format. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32481,11 +32656,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Leer, wenn das Quellmodell FBX ist."
+        "tooltip": "Das Modell im Format des Quellmodells: FBX bei einer FBX-Quelle wie einem Quad-Mesh, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Nur ausgefüllt, wenn das Quellmodell FBX ist, z. B. ein Quad-Mesh."
+        "tooltip": "Das Modell im Format des Quellmodells: FBX bei einer FBX-Quelle wie einem Quad-Mesh, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "3": {
         "name": "UV-Atlas",
@@ -32624,7 +32799,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad-Mesh-Ausgabe. Tripo liefert Quad-Meshes als FBX, daher wird das Ergebnis am FBX-Output bereitgestellt und der GLB-Output bleibt leer."
+        "tooltip": "Quad-Mesh-Ausgabe. Tripo liefert Quad-Meshes als FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -32661,11 +32836,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn Quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Wird nur befüllt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn Quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32705,7 +32880,7 @@
       },
       "quad": {
         "name": "quad",
-        "tooltip": "Quad-Mesh-Ausgabe. Tripo liefert Quad-Meshes als FBX, daher erscheint das Ergebnis am FBX-Ausgang und der GLB-Ausgang bleibt leer."
+        "tooltip": "Quad-Mesh-Ausgabe. Tripo liefert Quad-Meshes als FBX."
       },
       "smart_low_poly": {
         "name": "smart_low_poly",
@@ -32734,11 +32909,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Leer, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn Quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Nur belegt, wenn quad aktiviert ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX, wenn Quad aktiviert ist, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32797,11 +32972,11 @@
       },
       "2": {
         "name": "GLB",
-        "tooltip": "Leer, wenn die Quelle ein Quad-Mesh oder ein FBX-Import ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX für Quad-Meshes und FBX-Importe, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "3": {
         "name": "FBX",
-        "tooltip": "Tripo gibt FBX für Quad-Meshes und FBX-Importe zurück; andernfalls leer."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX für Quad-Meshes und FBX-Importe, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },
@@ -32852,11 +33027,11 @@
       },
       "1": {
         "name": "GLB",
-        "tooltip": "Leer, wenn die Quelle ein Quad-Mesh oder ein FBX-Import ist."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX für Quad-Meshes und FBX-Importe, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       },
       "2": {
         "name": "FBX",
-        "tooltip": "Tripo gibt FBX für Quad-Meshes und FBX-Importe zurück; andernfalls leer."
+        "tooltip": "Das Modell, wie Tripo es zurückgegeben hat: FBX für Quad-Meshes und FBX-Importe, andernfalls GLB. GLB und FBX enthalten dieselbe Datei."
       }
     }
   },

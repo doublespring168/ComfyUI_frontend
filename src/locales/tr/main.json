@@ -5265,6 +5265,7 @@
   },
   "projects": {
     "assetOpenError": "Bu öğe açılamadı",
+    "assetsVisibilityNotice": "Bu projeye erişimi olan herkes, buraya yüklenen veya burada oluşturulan medyayı görebilir.",
     "copy": {
       "copied": "{project} projesine kopyalandı",
       "copiedDescription": "{name} artık {project} içinde. Özgün sürüm değişmedi.",
@@ -5287,6 +5288,7 @@
       "title": "Projeye kopyala"
     },
     "create": {
+      "buildNotAdded": "Proje oluşturuldu ancak Özel Derleme eklenemedi.",
       "created": "Proje oluşturuldu",
       "submit": "Proje oluştur",
       "switchFailed": "Projeniz hazır, ancak ona geçemedik. Üstteki proje menüsünden seçin.",
@@ -5313,13 +5315,20 @@
       "unknown": "Bir şeyler ters gitti. Tekrar deneyin."
     },
     "form": {
+      "customBuild": "Özel Derleme",
+      "customBuildAdd": "Özel Derleme ekle",
+      "customBuildCloudHint": "İsteğe bağlı. Çalıştırmalar Comfy Cloud'u veya bu projenin Özel Derlemesini kullanabilir.",
+      "customBuildOwnHint": "Bu projedeki çalıştırmalar yalnızca kendi Özel Derlemelerini kullanır. Şimdi bir tane ekleyin veya daha sonra Deploy'dan ekleyin.",
+      "customBuildPending": "Proje oluşturulduktan sonra bir Özel Derleme eklenecek.",
+      "customBuildRemove": "Kaldır",
+      "customBuildRemoveLabel": "Özel Derlemeyi kaldır",
       "description": "Açıklama",
       "descriptionPlaceholder": "Bu proje ne için?",
       "members": "Üyeler",
       "name": "Ad",
       "namePlaceholder": "Adsız",
       "runOn": "Şurada çalıştır",
-      "runOnOwn": "Yalnızca kendi makinelerinde",
+      "runOnOwn": "Yalnızca bu projeye eklenen derlemeler",
       "runOnShared": "Comfy Cloud",
       "untitledDefault": "Adsız {number}",
       "workspace": "Çalışma alanı"
@@ -5343,7 +5352,7 @@
       "invite": "Davet et",
       "noMatches": "Eşleşen üye yok",
       "owner": "Sahip",
-      "ownersSeeOutputs": "Çalışma alanı sahipleri üyelerin çıktıları görebilir.",
+      "ownersSeeOutputs": "Çalışma alanı sahipleri proje varlıklarını görebilir.",
       "remove": "{name} adlı kişiyi kaldır",
       "roleFor": "{name} için rol",
       "roles": {
@@ -6203,6 +6212,8 @@
       "dirtyClose": "Aşağıdaki dosyalar değiştirildi. Kapatmadan önce bunları kaydetmek ister misiniz?",
       "dirtyCloseAnyway": "Yine de kapat",
       "dirtyCloseHint": "Sormadan kapatmak için Shift tuşunu basılı tutun",
+      "dirtyCloseReadOnly": "Aşağıdaki dosyalardaki değişiklikleri kaydetme izniniz yok. Kapatmak kaydedilmemiş değişikliklerinizi siler.",
+      "dirtyCloseReadOnlyTitle": "Kaydetmeden kapatılsın mı?",
       "dirtyCloseTitle": "Değişiklikler Kaydedilsin mi?",
       "renamedButBookmarksNotUpdated": "İş akışı yeniden adlandırıldı, ancak yer imleriniz güncellenemedi",
       "status": {
